@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - MedDoc HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+    .appointments-container {
+        max-width: 900px;
+    }
+    .nav-tabs .nav-link {
+        color: #495057;
+    }
+    .nav-tabs .nav-link.active {
+        color: #0d6efd;
+        border-color: #dee2e6 #dee2e6 #fff;
+        font-weight: 500;
+    }
+    .appointment-card {
+        display: flex;
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+        border: 1px solid #e9ecef;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+    .appointment-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+    .date-box {
+        background-color: #f1f3f5;
+        padding: 1.5rem 1rem;
+        text-align: center;
+        width: 120px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-right: 1px solid #dee2e6;
+    }
+    .date-box .day {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #0d6efd;
+        line-height: 1;
+    }
+    .date-box .day-name {
+        font-weight: 500;
+        color: #495057;
+    }
+    .date-box .month-year {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    .details-box {
+        padding: 1rem 1.5rem;
+        flex-grow: 1;
+    }
+    .details-box .time {
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+    .details-box .doctor-name {
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+    .actions-box {
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: 180px;
+        border-left: 1px solid #e9ecef;
+        background-color: #f8f9fa;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 4rem;
+        background-color: #fff;
+        border-radius: 8px;
+        border: 2px dashed #dee2e6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5 appointments-container">
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3">My Appointments</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/patient/dashboard">Patient</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">My Appointments</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('patient.book_appointment') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Book New Appointment
+        </a>
+    </div>
+
+    <!-- TABS/FILTERS -->
+    <ul class="nav nav-tabs mb-4" id="appointmentTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab" aria-controls="upcoming" aria-selected="true">
+                Upcoming <span class="badge bg-primary ms-1">{{ upcoming_appointments|length }}</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" role="tab" aria-controls="completed" aria-selected="false">
+                Completed
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled" type="button" role="tab" aria-controls="cancelled" aria-selected="false">
+                Cancelled
+            </button>
+        </li>
+    </ul>
+
+    <!-- APPOINTMENTS LIST -->
+    <div class="tab-content" id="appointmentTabsContent">
+        <!-- Upcoming Appointments -->
+        <div class="tab-pane fade show active" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
+            {% if upcoming_appointments %}
+                {% for appt in upcoming_appointments %}
+                <div class="appointment-card">
+                    <div class="date-box">
+                        <div class="day">{{ appt.date.strftime('%d') }}</div>
+                        <div class="day-name">{{ appt.date.strftime('%a') }}</div>
+                        <div class="month-year">{{ appt.date.strftime('%b %Y') }}</div>
+                    </div>
+                    <div class="details-box">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="time"><i class="far fa-clock me-2"></i>{{ appt.time.strftime('%I:%M %p') }}</span>
+                                <small class="text-muted d-block">ID: #{{ appt.id }}</small>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <h5 class="doctor-name mb-1">Dr. {{ appt.doctor.full_name }}</h5>
+                            <span class="badge bg-info">{{ appt.doctor.specialization }}</span>
+                        </div>
+                    </div>
+                    <div class="actions-box">
+                        <span class="badge bg-primary mb-3">Booked</span>
+                        <div class="d-grid gap-2 w-100">
+                            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#detailsModal-{{ appt.id }}">View Details</button>
+                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal-{{ appt.id }}">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                    <h4>You have no upcoming appointments.</h4>
+                    <p class="text-muted">Ready to schedule your next visit?</p>
+                    <a href="{{ url_for('patient.book_appointment') }}" class="btn btn-primary mt-2">Book an Appointment</a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Completed Appointments (Example Structure) -->
+        <div class="tab-pane fade" id="completed" role="tabpanel" aria-labelledby="completed-tab">
+            <!-- Loop through completed_appointments here -->
+            <div class="appointment-card">
+                 <div class="date-box" style="background-color: #e6f9f1;"><div class="day" style="color:#198754;">15</div><div class="day-name">Mon</div><div class="month-year">Apr 2025</div></div>
+                 <div class="details-box"><span class="time"><i class="far fa-clock me-2"></i>10:30 AM</span><h5 class="doctor-name mt-2 mb-1">Dr. Emily Carter</h5><span class="badge bg-info">Dermatology</span></div>
+                 <div class="actions-box" style="background-color:#f8f9fa;"><span class="badge bg-success mb-3">Completed</span><div class="d-grid w-100"><button class="btn btn-sm btn-success">View Treatment Record</button></div></div>
+            </div>
+        </div>
+
+        <!-- Cancelled Appointments (Example Structure) -->
+        <div class="tab-pane fade" id="cancelled" role="tabpanel" aria-labelledby="cancelled-tab">
+            <div class="empty-state">
+                <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                <h4>No cancelled appointments found.</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
+{% if upcoming_appointments %}
+    {% for appt in upcoming_appointments %}
+    <!-- Appointment Details Modal -->
+    <div class="modal fade" id="detailsModal-{{ appt.id }}" tabindex="-1" aria-labelledby="detailsModalLabel-{{ appt.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailsModalLabel-{{ appt.id }}">Appointment Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Appointment ID:</strong> #{{ appt.id }}</p>
+                    <p><strong>Date & Time:</strong> {{ appt.date.strftime('%A, %B %d, %Y') }} at {{ appt.time.strftime('%I:%M %p') }}</p>
+                    <p><strong>Status:</strong> <span class="badge bg-primary">Booked</span></p>
+                    <hr>
+                    <h6>Doctor Information</h6>
+                    <p><strong>Name:</strong> Dr. {{ appt.doctor.full_name }}</p>
+                    <p><strong>Specialization:</strong> {{ appt.doctor.specialization }}</p>
+                    <p><strong>Contact:</strong> {{ appt.doctor.phone}}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Confirmation Modal -->
+    <div class="modal fade" id="cancelModal-{{ appt.id }}" tabindex="-1" aria-labelledby="cancelModalLabel-{{ appt.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                 <form action="{{ url_for('patient.cancel_appointment', appointment_id=appt.id) }}" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="cancelModalLabel-{{ appt.id }}">Confirm Cancellation</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to cancel your appointment with <strong>Dr. {{ appt.doctor.full_name }}</strong> on <strong>{{ appt.date.strftime('%B %d') }}</strong> at <strong>{{ appt.time.strftime('%I:%M %p') }}</strong>?</p>
+                        <div class="mb-3">
+                            <label for="cancellation-reason" class="form-label">Reason for cancellation (optional):</label>
+                            <textarea class="form-control" name="reason" id="cancellation-reason" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, Keep It</button>
+                        <button type="submit" class="btn btn-danger">Yes, Cancel Appointment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
+
+{% endblock %}
+

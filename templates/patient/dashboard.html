@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - MedDoc HMS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+    body {
+        background-color: #f4f7f6;
+    }
+    
+    .welcome-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    }
+    
+    .welcome-banner h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .welcome-banner .patient-id {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        background-color: rgba(255, 255, 255, 0.2);
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 0.5rem;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-action {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: none;
+    }
+    
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .btn-primary-custom {
+        background-color: #fff;
+        color: #667eea;
+    }
+    
+    .btn-outline-custom {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .next-appointment-section {
+        background: linear-gradient(135deg, #e3f2fd 0%, #fce4ec 100%);
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .next-appointment-section .icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    
+    .next-appointment-section h3 {
+        color: #424242;
+        margin-bottom: 1rem;
+    }
+    
+    .specialization-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    
+    .spec-icon-map {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+    
+    .section-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #2c3e50;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .section-title i {
+        color: #667eea;
+    }
+    
+    .health-tip {
+        background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        padding: 1.5rem;
+        border-radius: 10px;
+        color: #1a472a;
+        margin-bottom: 2rem;
+    }
+    
+    .health-tip h5 {
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <h1>Welcome back, {{ patient.full_name }}! 👋</h1>
+        <p class="mb-0">We're here to help you manage your health appointments</p>
+        <span class="patient-id">Patient ID: #{{ patient.id }}</span>
+        
+        <div class="action-buttons">
+            <a href="{{ url_for('patient.book') }}" class="btn btn-action btn-primary-custom">
+                <i class="bi bi-calendar-plus"></i> Book Appointment
+            </a>
+            <a href="{{ url_for('patient.appointments') }}" class="btn btn-action btn-outline-custom">
+                <i class="bi bi-card-list"></i> My Appointments
+            </a>
+            <a href="{{ url_for('patient.profile') }}" class="btn btn-action btn-outline-custom">
+                <i class="bi bi-person-circle"></i> Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                <i class="bi bi-info-circle-fill"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-blue">
+            <div class="stat-card-icon"><i class="bi bi-calendar-check"></i></div>
+            <div class="stat-card-value">{{ upcoming|length }}</div>
+            <div class="stat-card-label">Upcoming Appointments</div>
+            <a href="{{ url_for('patient.appointments') }}" class="text-primary small">View All →</a>
+        </div>
+
+        <div class="stat-card stat-card-green">
+            <div class="stat-card-icon"><i class="bi bi-check-circle"></i></div>
+            <div class="stat-card-value">{{ completed_count|default(0) }}</div>
+            <div class="stat-card-label">Completed Visits</div>
+        </div>
+
+        <div class="stat-card stat-card-purple">
+            <div class="stat-card-icon"><i class="bi bi-clock-history"></i></div>
+            <div class="stat-card-value">
+                {% if last_visit %}
+                    {{ last_visit.date.strftime('%d %b') }}
+                {% else %}
+                    -
+                {% endif %}
+            </div>
+            <div class="stat-card-label">Last Visit</div>
+        </div>
+
+        <div class="stat-card stat-card-orange">
+            <div class="stat-card-icon"><i class="bi bi-files"></i></div>
+            <div class="stat-card-value">{{ total_appointments|default(0) }}</div>
+            <div class="stat-card-label">Total Appointments</div>
+        </div>
+    </div>
+
+    <!-- Next Appointment Highlight -->
+    {% if next_appointment %}
+    <div class="section-card">
+        <div class="section-title">
+            <i class="bi bi-calendar-event"></i>
+            Your Next Appointment
+        </div>
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; border-radius: 10px;">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-calendar-check" style="font-size: 4rem;"></i>
+                </div>
+                <div class="col-md-7">
+                    <h3 style="color: white; font-weight: 700;">Dr. {{ next_appointment.doctor.full_name }}</h3>
+                    <p class="mb-2">{{ next_appointment.doctor.specialization }}</p>
+                    <h4 style="color: #ffd700;">
+                        <i class="bi bi-clock"></i> 
+                        {{ next_appointment.date.strftime('%A, %d %B %Y') }} at {{ next_appointment.time.strftime('%I:%M %p') }}
+                    </h4>
+                    <p class="mb-0"><strong>Reason:</strong> {{ next_appointment.reason }}</p>
+                </div>
+                <div class="col-md-3 text-end">
+                    <a href="{{ url_for('patient.cancel_appointment', id=next_appointment.id) }}" 
+                       class="btn btn-outline-light" 
+                       data-confirm="Are you sure you want to cancel this appointment?">
+                        Cancel Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="next-appointment-section">
+        <div class="icon">📅</div>
+        <h3>No upcoming appointments</h3>
+        <p class="text-muted mb-3">Ready to schedule your next visit?</p>
+        <a href="{{ url_for('patient.book') }}" class="btn btn-success btn-lg">
+            <i class="bi bi-calendar-plus"></i> Book an Appointment Now
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Health Tip -->
+    <div class="health-tip">
+        <h5><i class="bi bi-lightbulb"></i> Health Tip of the Day</h5>
+        <p class="mb-0">Remember to stay hydrated! Drinking 8 glasses of water daily helps maintain your body's fluid balance and keeps you energized throughout the day.</p>
+    </div>
+
+    <!-- Book by Specialization -->
+    <div class="section-card">
+        <div class="section-title">
+            <i class="bi bi-hospital"></i>
+            Book by Specialization
+        </div>
+        <div class="specialization-grid">
+            <div class="specialization-card">
+                <div class="spec-icon-map">❤️</div>
+                <div class="specialization-name">Cardiology</div>
+                <p class="specialization-count text-muted small">Heart specialists</p>
+                <a href="{{ url_for('patient.book') }}" class="btn btn-outline-primary btn-sm">Book Now</a>
+            </div>
+            <div class="specialization-card">
+                <div class="spec-icon-map">🧠</div>
+                <div class="specialization-name">Neurology</div>
+                <p class="specialization-count text-muted small">Brain & nerve specialists</p>
+                <a href="{{ url_for('patient.book') }}" class="btn btn-outline-primary btn-sm">Book Now</a>
+            </div>
+            <div class="specialization-card">
+                <div class="spec-icon-map">🦴</div>
+                <div class="specialization-name">Orthopedics</div>
+                <p class="specialization-count text-muted small">Bone specialists</p>
+                <a href="{{ url_for('patient.book') }}" class="btn btn-outline-primary btn-sm">Book Now</a>
+            </div>
+            <div class="specialization-card">
+                <div class="spec-icon-map">👶</div>
+                <div class="specialization-name">Pediatrics</div>
+                <p class="specialization-count text-muted small">Child specialists</p>
+                <a href="{{ url_for('patient.book') }}" class="btn btn-outline-primary btn-sm">Book Now</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    {% if recent_appointments %}
+    <div class="section-card">
+        <div class="section-title">
+            <i class="bi bi-clock-history"></i>
+            Recent Appointments
+        </div>
+        <div class="list-group">
+            {% for appt in recent_appointments[:5] %}
+            <div class="list-group-item list-item">
+                <div class="list-item-avatar">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div class="list-item-content">
+                    <div class="list-item-name">Dr. {{ appt.doctor.full_name }}</div>
+                    <div class="list-item-meta">
+                        <span><i class="bi bi-calendar"></i> {{ appt.date.strftime('%d %b %Y') }}</span>
+                        <span><i class="bi bi-clock"></i> {{ appt.time.strftime('%I:%M %p') }}</span>
+                    </div>
+                </div>
+                <div class="list-item-actions">
+                    <span class="badge bg-{{ 'success' if appt.status == 'completed' else 'secondary' }}">
+                        {{ appt.status|capitalize }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-end mt-3">
+            <a href="{{ url_for('patient.history') }}" class="text-primary">View Full History →</a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

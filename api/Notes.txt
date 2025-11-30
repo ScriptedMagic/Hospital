@@ -1,0 +1,147 @@
+api -> resources.py,routes.py
+CSS Conventions & Utility Classes (main.css & dashboard.css)
+The CSS architecture is based on a robust variable system and clear separation of concerns, utilizing a framework-like structure defined in main.css and specialized styles in dashboard.css.
+A. Global CSS Variables (:root in main.css)
+All colors, spacing, typography, and foundational styles are managed via CSS Custom Properties. Any new component must utilize these variables for visual consistency.
+Category	Variable Name Examples	Description
+Colors	--primary-color, --success-color, --danger-color, --dark-color, --light-color, --border-color	Defines the entire color palette.
+Typography	--font-family-sans, --fs-small (0.875rem), --fs-normal (1rem), --fs-large (1.25rem)	Standardized font family and sizes.
+Spacing	--spacing-xs (0.25rem), --spacing-sm, --spacing-md, --spacing-lg (2rem)	Standardized padding/margin values (based on an 8px scale).
+Aesthetics	--radius-md (8px), --shadow-md, --transition-normal (0.3s)	Standardized border radius, box shadows, and transition times.
+B. Naming Convention
+A Block-Element-Modifier (BEM)-like convention is used, especially for complex components like Stat Cards and Appointments.
+Block: .stat-card (Main component)
+Element: .stat-card-value (Component part)
+Modifier: .stat-card-blue, .status-completed (Component variation/state)
+C. Core Utility Classes (From main.css)
+These classes should be preferred over inline styles.
+Class Name	Category	Description
+.container, .row, .col-*	Layout/Grid	Standard responsive layout and column system.
+.mt-2, .mb-1, .pt-2, etc.	Spacing	Utility for margins and padding (e.g., margin-top: --spacing-md).
+.d-flex, .d-none	Display	Standard display helpers.
+.text-center, .text-primary	Text	Alignment and color utilities.
+.bg-light, .bg-white	Backgrounds	Standard background color utilities.
+.btn-*, .alert-*, .badge-*	Components	Color variants for buttons, alerts, and badges.
+II. Dashboard Component Inventory (dashboard.css)
+The dashboard features a rich set of specialized UI components. Any new dashboard elements should adhere to these patterns.
+Component Block	Class Name	Purpose	Key Modifiers/Elements
+Layout	.dashboard-container	Main dashboard content wrapper.	.dashboard-header, .dashboard-content (Grid layout)
+Statistics	.stat-card	Display key performance indicators (KPIs).	.stat-card-value, .stat-card-label, .stat-card-trend (.positive/.negative), .stat-card-blue
+Appointments	.appointment-card	Detailed view of a single appointment.	.status-completed, .status-cancelled, .appointment-time, .appointment-status (Badge)
+Lists	.list-item	Generic item for doctor/patient lists.	.list-item-avatar, .list-item-name, .list-item-meta, .list-item-actions
+Timeline	.timeline	Visual activity feed of events.	.timeline-item, .timeline-item::before (The dot on the line)
+UX/State	.empty-state	Standard UI for no data/no results.	.loading-spinner, .skeleton-loader (for loading views)
+Floating UI	.quick-actions	Fixed, bottom-right container for floating actions.	.quick-action-button
+III. JavaScript Functionality & Workflow (main.js)
+The JavaScript file provides a central control point for all application interactions, prioritizing modular functions and event delegation.
+A. Workflow Overview
+Initialization: The script waits for DOMContentLoaded and runs a series of init*() functions to set up all event listeners and UI states.
+Validation: initFormValidation binds blur and submit events to validate forms using dedicated validate*() helper functions.
+AJAX & Utilities: Functions like ajaxRequest handle communication, while utilities like showNotification provide global UI feedback.
+Export: Key functions are exposed globally under window.HospitalMS for external access or debugging.
+B. Key Functions and Variables
+Function Name	Category	Description	Dependent Functions/HTML Attributes
+initFormValidation()	Validation	Sets up blur and submit handlers on forms with data-validate="true".	validateField(), showError(), removeError()
+validateField()	Validation	Core function to check required fields, email, phone, and password format.	validateEmail(), validatePassword(), validateDate()
+initModals()	UI Control	Sets up handlers for opening (data-modal-open), closing (data-modal-close), and ESC/outside clicks.	openModal(), closeModal()
+initSearchFunctionality()	Search	Implements live filtering (search-as-you-type) for lists/tables.	debounce(), performSearch(), data-search-target
+initTableSorting()	Data Handling	Enables client-side sorting when clicking th elements with data-sort.	sortTable(), data-order
+loadTimeSlots()	Booking	Performs an AJAX call to fetch available time slots for a given doctor and date.	displayTimeSlots(), fetch, /api/available-slots
+showNotification()	Feedback	Displays a transient (toast) notification in the top-right corner.	initNotificationSystem(), .alert-* classes
+ajaxRequest()	Network	A standardized wrapper for the Fetch API, handling CSRF and JSON.	fetch, X-CSRFToken
+initFlashMessages()	Feedback	Automatically fades out and dismisses alerts after a delay.	.alert:not(.alert-permanent)
+copyToClipboard()	Utility	Copies text from an element with data-copy to the system clipboard.	navigator.clipboard.writeText
+C. Data Attributes / Conventions
+New HTML elements that require JS interaction must use the following attributes:
+Attribute	File/Component	Purpose
+data-validate="true"	Forms	Triggers client-side form validation on the element.
+data-modal-open="[ID]"	Buttons	Opens the modal element with the matching ID.
+data-search-target="[ID]"	Inputs	Specifies the ID of the container element whose children should be filtered.
+data-sort	Table Headers (<th>)	Indicates that the column is sortable.
+required	Form Fields	Used by validateField() to ensure the field is not empty.
+Use Arrow Up and Arrow Down to select a turn, Enter to jump to it, and Escape to return to the chat.
+
+
+static/css/dashboard.css,forms,css,main,css
+ CSS Architecture, Variables, and Naming
+The system uses a layered CSS approach: main.css defines the global framework/utilities, dashboard.css provides specific dashboard component styling, and forms.css handles detailed form presentation.
+A. Canonical Global CSS Variables (:root in main.css)
+All colors, spacing, typography, and foundational aesthetics must reference the canonical variables defined in main.css for system-wide consistency.
+Category	Variable Name	Value (Example)	Context / Usage
+Primary Colors	--primary-color	#3498db (Blue)	Links, buttons, active states, main brand element.
+Semantic Colors	--success-color	#27ae60 (Green)	Success alerts, positive trend, "save" actions.
+--danger-color	#c0392b (Deep Red)	Error states, "delete" actions.
+--warning-color	#f39c12 (Orange)	Alerts, important reminders.
+Neutrals	--dark-color	#2c3e50	Main text color, strong headings.
+--light-color	#ecf0f1	Background color for pages/table headers.
+--border-color	#dfe6e9	Standard border separator color.
+Spacing	--spacing-md	1rem (16px)	Standard component padding and field margins.
+--spacing-lg	2rem (32px)	Large container padding.
+Aesthetics	--radius-md	8px	Standard border radius for buttons and controls.
+--shadow-md	0 4px 6px rgba(0, 0, 0, 0.1)	Standard elevation for cards and modals.
+Note on Variable Conflict: dashboard.css defines an alternative set of color variables (e.g., --primary-color: #0d6efd). The LLM should prioritize the main.css variables when creating new general-purpose files to maintain the global theme. The dashboard.css variables are local overrides for that specific view.
+B. Component Naming Convention
+A Block-Element-Modifier (BEM)-like approach is used:
+Block: .card, .appointment-card, .list-item
+Element: .card-header, .appointment-time, .list-item-avatar
+Modifier: .btn-primary, .table-hover, .status-completed
+II. Component and Layout Inventory
+A. Core Components (from main.css)
+Block Class	Purpose	Key Element Classes	Conventions
+.btn	Standard button styling.	.btn-primary, .btn-outline-primary, .btn-sm, .btn-lg	Includes a hover/active transition (transform: translateY(-2px)).
+.card	Generic content container.	.card-header, .card-body, .card-footer	Uses --shadow-md and has a subtle lift effect on hover.
+.table	Data grid styling.	.table-striped, .table-hover	Requires .table-responsive-wrapper for mobile use.
+.alert	System feedback/messages.	.alert-success, .alert-error, .alert-info	Uses border-left: 5px solid for visual emphasis.
+.modal-overlay	Popup/dialog background.	.modal-content, .modal-header, .modal-close	Uses opacity and visibility for transitions.
+B. Form Components (from forms.css and main.css)
+Class	Source	Purpose	Key Modifiers / State Classes
+.form-control	Both	Base style for all text inputs/selects.	.is-invalid (Error), .is-valid (Success)
+.form-group	Both	Wrapper for label/input/feedback.	
+.invalid-feedback	forms.css	Displays validation errors.	Displayed only when sibling input has .is-invalid.
+.form-row	forms.css	Flex container for placing multiple fields horizontally.	Responsive: stacks on mobile (max-width: 768px).
+.input-group	forms.css	For grouping an input with a non-interactive element (e.g., an icon).	.input-group-text, .input-group-append
+.custom-checkbox	forms.css	Custom-styled radio/checkbox to override default browser look.	Requires .checkmark span for the custom graphic.
+.btn.loading	forms.css	Button state showing a loading spinner.	Uses @keyframes spinner and ::after pseudo-element.
+C. Dashboard Components (from dashboard.css)
+Class	Purpose	Key Element Classes	Conventions
+.dashboard-content	Main content layout.		Uses display: grid with repeat(auto-fit, minmax(250px, 1fr)) for responsiveness.
+.stat-card	KPI/Metric display.	.stat-card-value, .stat-card-trend	Uses linear-gradient background and transform: translateY(-5px) on hover.
+.appointment-card	Scheduled appointment display.	.status-completed, .status-cancelled	Border-left color changes based on status modifier class.
+.timeline	Activity/event feed.	.timeline-item::before	The ::before element creates the circular dot on the timeline axis.
+.quick-actions	Floating utility button.	.quick-action-button	Fixed position (bottom: 2rem, right: 2rem), high z-index.
+.skeleton-loader	Placeholder for content during loading.		Uses a linear-gradient with @keyframes pulse animation.
+III. JavaScript Workflow and Functions (main.js)
+The main.js script initializes all dynamic features upon DOMContentLoaded and relies heavily on custom event handlers and utility functions.
+A. Workflow / Initialization
+The core workflow is driven by the DOMContentLoaded listener, which calls the following primary initialization functions:
+initFlashMessages()
+initFormValidation()
+initPasswordToggles()
+initConfirmationDialogs()
+initSearchFunctionality()
+initTableSorting()
+initModals()
+initDatePickerRestrictions()
+initTimeSlotSelection()
+initNotificationSystem()
+B. Key Functions and Data Attributes
+Function Name	Category	Purpose	HTML Attribute Hook
+initFormValidation()	Validation	Binds blur and submit events for real-time form validation.	<form data-validate="true">
+validateEmail(), validatePhone(), validatePassword(), validateDate()	Validation	Helper functions with specific regex/logic checks.	input[type="email"], input[type="tel"], data-future-only
+initModals()	UI Control	Manages opening, closing, and keyboard/outside-click dismissal of modals.	<button data-modal-open="[ID]">, <div class="modal" id="[ID]">
+initSearchFunctionality()	Data Filtering	Implements live filtering of list items/table rows. Uses debounce for performance.	<input data-search-target="[ID]">, <div data-searchable>
+loadTimeSlots()	Data Fetching	An example of an AJAX pattern to dynamically fetch data (e.g., available appointment slots).	Fetch URL: /api/available-slots?doctor_id=...
+ajaxRequest()	Network Utility	Standardized wrapper for the fetch API, including CSRF token handling.	Requires <meta name="csrf-token"> tag.
+showNotification()	User Feedback	Displays a custom, auto-dismissing toast notification.	Global call (e.g., HospitalMS.showNotification(...))
+copyToClipboard()	Utility	Copies content of a data-copy attribute to the clipboard.	<button data-copy="[Text]">
+C. Exported Global Functions
+The following functions are exposed globally via the window.HospitalMS object and can be called directly from inline HTML events or other scripts:
+HospitalMS.openModal(modalId)
+HospitalMS.closeModal(modalId)
+HospitalMS.showNotification(message, type, duration)
+HospitalMS.copyToClipboard(text, button)
+HospitalMS.printElement(elementId)
+HospitalMS.ajaxRequest(url, method, data, success, error)
+
+js/dashboard.js,main.js,validation.js
+

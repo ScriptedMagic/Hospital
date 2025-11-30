@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - MedDoc HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f4f7f6;
+    }
+    .dashboard-container {
+        max-width: 1400px;
+    }
+    .welcome-header {
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+    .stat-card .stat-icon {
+        font-size: 4rem;
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0.15;
+    }
+    .stat-card .stat-number {
+        font-size: 2.8rem;
+        font-weight: 700;
+    }
+    
+    /* Today's Appointment Card */
+    .appointment-card {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        padding: 1rem;
+        transition: all 0.3s ease;
+        border-left: 4px solid #0d6efd; /* Blue border for booked */
+    }
+    .appointment-card.completed {
+        border-left-color: #198754; /* Green for completed */
+    }
+    .appointment-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .patient-photo {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #6c757d;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        background-color: #fff;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4 dashboard-container">
+
+    <!-- DASHBOARD HEADER -->
+    <div class="welcome-header d-flex flex-column flex-md-row justify-content-between align-items-center">
+        <div>
+            <h1 class="h2">Welcome, Dr. {{ current_user.full_name }}</h1>
+            <span class="badge bg-info fs-6">{{ doctor.specialization }}</span>
+        </div>
+        <div class="d-flex align-items-center mt-3 mt-md-0">
+            <div class="text-end me-3">
+                <div id="current-date" class="fw-bold"></div>
+                <div class="small text-muted" id="current-day"></div>
+            </div>
+            <div class="btn-group">
+                <a href="{{ url_for('doctor.manage_availability') }}" class="btn btn-primary"><i class="fas fa-calendar-alt me-2"></i>Set Availability</a>
+                <a href="{{ url_for('doctor.view_appointments') }}" class="btn btn-outline-secondary">View All Appointments</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TODAY'S OVERVIEW CARDS -->
+    <div class="row">
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card stat-card h-100 text-white bg-primary">
+                <div class="card-body">
+                    <div class="stat-number">{{ stats.today_count | default('0') }}</div>
+                    <div class="h5 mb-0">Today's Appointments</div>
+                    <p class="small">Scheduled for today</p>
+                    <i class="fas fa-calendar-day stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card stat-card h-100 text-white bg-warning">
+                <div class="card-body">
+                    <div class="stat-number">{{ stats.pending_count | default('0') }}</div>
+                    <div class="h5 mb-0">Pending Appointments</div>
+                    <p class="small">Awaiting consultation</p>
+                    <i class="fas fa-clock stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-12 mb-4">
+            <div class="card stat-card h-100 text-white bg-success">
+                <div class="card-body">
+                    <div class="stat-number">{{ stats.total_treated | default('0') }}</div>
+                    <div class="h5 mb-0">Total Patients Treated</div>
+                    <p class="small">All time</p>
+                    <i class="fas fa-users stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- TODAY'S APPOINTMENTS SECTION -->
+        <div class="col-lg-8 mb-4">
+            <h3 class="section-title">Today's Schedule</h3>
+            <div class="row g-3">
+                {% if today_appointments %}
+                    {% for appt in today_appointments %}
+                    <div class="col-md-12">
+                        <div class="appointment-card d-flex align-items-center {{ 'completed' if appt.status == 'Completed' }}">
+                            <div class="patient-photo me-3">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">{{ appt.patient.full_name }}</h6>
+                                <small class="text-muted">{{ appt.patient.age }} years old, {{ appt.patient.gender }}</small>
+                            </div>
+                            <div class="mx-4 text-center">
+                                <strong class="d-block">{{ appt.time.strftime('%I:%M %p') }}</strong>
+                                {% if appt.status == 'Booked' %}
+                                    <span class="badge bg-primary">Booked</span>
+                                {% else %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% endif %}
+                            </div>
+                            <div class="action-buttons">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-secondary">View History</button>
+                                    <button class="btn btn-sm btn-outline-success" {{ 'disabled' if appt.status == 'Completed' }}>Complete</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                        <h4>No appointments scheduled for today.</h4>
+                        <p class="text-muted">Your schedule is clear. You can manage your upcoming availability.</p>
+                        <a href="{{ url_for('doctor.manage_availability') }}" class="btn btn-primary mt-2">Set Availability</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- UPCOMING APPOINTMENTS & RECENT PATIENTS -->
+        <div class="col-lg-4 mb-4">
+            <!-- Upcoming -->
+            <h3 class="section-title">Upcoming</h3>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for date, count in upcoming_appointments.items() %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ date.strftime('%A, %b %d') }}
+                            <span class="badge bg-primary rounded-pill">{{ count }} appointment(s)</span>
+                        </li>
+                        {% else %}
+                        <li class="list-group-item text-muted text-center">No upcoming appointments in the next 7 days.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ url_for('doctor.view_appointments') }}">View All Appointments</a>
+                </div>
+            </div>
+
+            <!-- Recent Patients -->
+            <h3 class="section-title">Recently Treated</h3>
+             <div class="card">
+                <div class="card-body">
+                   <ul class="list-group list-group-flush">
+                        {% for patient in recent_patients %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ patient.name }}</strong>
+                                <div class="small text-muted">Treated on {{ patient.date.strftime('%b %d') }}</div>
+                            </div>
+                            <a href="#" class="btn btn-sm btn-outline-info">View Record</a>
+                        </li>
+                        {% else %}
+                        <li class="list-group-item text-muted text-center">No recently treated patients found.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function updateDateTime() {
+        const now = new Date();
+        const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+        const dayOptions = { weekday: 'long' };
+        
+        document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', dateOptions);
+        document.getElementById('current-day').textContent = now.toLocaleDateString('en-US', dayOptions);
+    }
+    updateDateTime();
+});
+</script>
+{% endblock %}
+
+
+<!-- Create doctor dashboard (doctor/dashboard.html) extending base.html.
+
+STRUCTURE:
+
+🔶 DASHBOARD HEADER
+* Welcome message: "Welcome, Dr. {{ current_user.name }}"
+* Specialization badge: {{ current_user.specialization }}
+* Current date and day
+* Quick action buttons:
+  - Set Availability
+  - View All Appointments
+  - My Profile
+
+🔶 TODAY'S OVERVIEW CARDS (3 cards in row)
+* Card 1: Today's Appointments
+  - Large number count
+  - Icon: calendar-day
+  - Color: blue
+  - Subtitle: "Scheduled for today"
+  
+* Card 2: Pending Appointments
+  - Count of booked (not completed)
+  - Icon: clock
+  - Color: orange
+  - Subtitle: "Awaiting consultation"
+  
+* Card 3: Total Patients Treated
+  - Lifetime count
+  - Icon: users
+  - Color: green
+  - Subtitle: "All time"
+
+🔶 TODAY'S APPOINTMENTS SECTION
+* Section title: "Today's Schedule"
+* If no appointments: Empty state message
+* List/Cards view of appointments:
+  - Patient name (clickable to view history)
+  - Patient photo placeholder
+  - Appointment time
+  - Patient age, gender
+  - Status badge (Booked/Completed)
+  - Action buttons:
+    * View Patient History
+    * Mark as Completed (opens treatment form)
+    * Cancel Appointment
+* Sorted by appointment time (ascending)
+
+🔶 UPCOMING APPOINTMENTS (Next 7 Days)
+* Section title: "Upcoming Appointments"
+* Grouped by date
+* Show appointment count per day
+* Mini calendar view (optional)
+* "View All" link to full appointments page
+
+🔶 RECENT PATIENTS SECTION
+* Section title: "Recently Treated Patients"
+* Table/cards showing last 5 completed appointments:
+  - Patient name
+  - Date of treatment
+  - Diagnosis (truncated)
+  - View full record button
+* Link to full patient list
+
+🔶 QUICK STATS CHART (optional)
+* Bar chart or line chart showing:
+  - Appointments per day (last 7 days)
+  - Completion rate
+* Use Chart.js or simple HTML/CSS bars
+
+🔶 AVAILABILITY STATUS
+* Section showing next 7 days availability:
+  - Date
+  - Time slots
+  - Available/Not Available badge
+  - Quick edit button
+* Link to full availability management page
+
+DESIGN:
+* Clean, medical professional theme
+* Card-based layout
+* Color-coded status indicators
+* Easy-to-read typography
+* Icons for quick recognition
+* Responsive grid
+* Hover effects on cards
+
+TECHNICAL:
+* Extends base.html
+* Data from backend:
+  - today_appointments list
+  - upcoming_appointments list
+  - recent_patients list
+  - stats object (counts)
+  - availability list
+* Jinja2 loops and conditionals
+* Format dates/times properly
+* Links to detail pages with IDs
+* Empty states for no data
+* Flash messages
+
+OUTPUT: Complete doctor/dashboard.html page -->

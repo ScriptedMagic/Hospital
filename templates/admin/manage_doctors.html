@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Doctors</title>
+    <!-- Assuming Bootstrap 5 and Font Awesome for icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .main-content {
+            padding: 2rem;
+        }
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        .table-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        .table tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+        .badge {
+            font-size: 0.8rem;
+            padding: 0.4em 0.7em;
+        }
+        .status-toggle {
+            cursor: pointer;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 4rem 0;
+            border: 2px dashed #dee2e6;
+            border-radius: 0.5rem;
+            background-color: #fff;
+        }
+        .empty-state .icon {
+            font-size: 4rem;
+            color: #6c757d;
+        }
+        .empty-state h5 {
+            margin-top: 1rem;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <!-- This would be your base.html content -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Admin Panel</a>
+            <!-- Other navbar content -->
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <!-- Jinja2 content block -->
+        {% block content %}
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- PAGE HEADER -->
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2">Manage Doctors</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin/dashboard">Admin</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Manage Doctors</li>
+                    </ol>
+                </nav>
+            </div>
+            <div>
+                <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add New Doctor
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <!-- FILTERS & SEARCH -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" placeholder="Search by name or email...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select">
+                            <option selected>Filter by specialization...</option>
+                            <option value="cardiology">Cardiology</option>
+                            <option value="neurology">Neurology</option>
+                            <option value="pediatrics">Pediatrics</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select">
+                            <option selected value="all">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select">
+                            <option selected>Sort by: Name (A-Z)</option>
+                            <option value="recent">Recent</option>
+                            <option value="specialization">Specialization</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Check if doctors list exists and is not empty -->
+                {% if doctors %}
+                <!-- DOCTORS TABLE -->
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Photo</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Specialization</th>
+                                <th scope="col">Phone</th>
+                                <th scope="col">Experience</th>
+                                <th scope="col">Appointments</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Jinja2 loop for table rows -->
+                            {% for doctor in doctors %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <img src="{{ doctor.photo_url or 'https://via.placeholder.com/40' }}" alt="{{ doctor.name }}" class="table-avatar">
+                                </td>
+                                <td><a href="{{ url_for('view_doctor_profile', doctor_id=doctor.id) }}">{{ doctor.name }}</a></td>
+                                <td>{{ doctor.email }}</td>
+                                <td><span class="badge bg-secondary">{{ doctor.specialization }}</span></td>
+                                <td>{{ doctor.phone }}</td>
+                                <td>{{ doctor.experience }} years</td>
+                                <td>{{ doctor.appointments_count }}</td>
+                                <td>
+                                    {% if doctor.is_active %}
+                                        <span class="badge bg-success status-toggle">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger status-toggle">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Actions
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="{{ url_for('view_doctor_profile', doctor_id=doctor.id) }}"><i class="fas fa-eye me-2"></i>View Profile</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('admin.edit_doctor', doctor_id=doctor.id) }}"><i class="fas fa-edit me-2"></i>Edit</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('view_doctor_appointments', doctor_id=doctor.id) }}"><i class="fas fa-calendar-alt me-2"></i>View Appointments</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            {% if doctor.is_active %}
+                                                <li><a class="dropdown-item" href="#"><i class="fas fa-toggle-off me-2"></i>Deactivate</a></li>
+                                            {% else %}
+                                                <li><a class="dropdown-item" href="#"><i class="fas fa-toggle-on me-2"></i>Activate</a></li>
+                                            {% endif %}
+                                            <li>
+                                                <button class="dropdown-item text-danger delete-btn" data-bs-toggle="modal" data-bs-target="#deleteConfirmationModal" data-doctor-id="{{ doctor.id }}" data-doctor-name="{{ doctor.name }}">
+                                                    <i class="fas fa-trash-alt me-2"></i>Delete
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- PAGINATION -->
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mt-4">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+                        </li>
+                        <li class="page-item active" aria-current="page"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                {% else %}
+                <!-- EMPTY STATE -->
+                <div class="empty-state">
+                    <div class="icon">
+                        <i class="fas fa-user-slash"></i>
+                    </div>
+                    <h5>No Doctors Found</h5>
+                    <p class="text-muted">There are no doctors in the system yet. Add one to get started.</p>
+                    <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary mt-2">
+                        <i class="fas fa-plus"></i> Add Your First Doctor
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% endblock %}
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal fade" id="deleteConfirmationModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="deleteModalLabel"><i class="fas fa-exclamation-triangle text-danger me-2"></i>Confirm Deletion</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p>Are you sure you want to delete the profile for <strong id="doctorNameToDelete"></strong>?</p>
+            <p class="text-danger">This action cannot be undone.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <form id="deleteDoctorForm" method="POST" action="">
+                {{ form.hidden_tag() }}
+                <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // JavaScript for Delete Confirmation Modal
+        document.addEventListener('DOMContentLoaded', function () {
+            const deleteConfirmationModal = document.getElementById('deleteConfirmationModal');
+            if (deleteConfirmationModal) {
+                deleteConfirmationModal.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget; // Button that triggered the modal
+                    const doctorId = button.getAttribute('data-doctor-id');
+                    const doctorName = button.getAttribute('data-doctor-name');
+
+                    // Update the modal's content
+                    const modalDoctorName = deleteConfirmationModal.querySelector('#doctorNameToDelete');
+                    const deleteForm = deleteConfirmationModal.querySelector('#deleteDoctorForm');
+
+                    modalDoctorName.textContent = doctorName;
+                    
+                    // Dynamically set the form action URL
+                    // The URL should point to a route like /admin/doctors/delete/<doctor_id>
+                    deleteForm.action = `/admin/doctors/delete/${doctorId}`;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

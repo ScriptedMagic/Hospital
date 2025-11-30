@@ -1,0 +1,795 @@
+/* ===================================================================
+   MedDoc HMS - Dashboard Specific Stylesheet (dashboard.css)
+   =================================================================== */
+
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --info-color: #0dcaf0;
+    --purple-color: #6f42c1;
+    --light-gray-color: #f8f9fa;
+    --medium-gray-color: #e9ecef;
+    --dark-gray-color: #6c757d;
+    --dark-color: #212529;
+    --shadow-sm: 0 .125rem .25rem rgba(0,0,0,.075);
+    --shadow-md: 0 .5rem 1rem rgba(0,0,0,.15);
+    --shadow-lg: 0 1rem 3rem rgba(0,0,0,.175);
+    --border-radius: .375rem;
+}
+
+/* 🔶 DASHBOARD LAYOUT
+   =================================================================== */
+.dashboard-container {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--medium-gray-color);
+}
+
+.dashboard-content {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+/* 🔶 STAT CARDS
+   =================================================================== */
+.stat-card {
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    min-height: 150px;
+    border: 1px solid var(--medium-gray-color);
+    background: linear-gradient(135deg, #ffffff 0%, #f7f9fc 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card-icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.8;
+}
+
+.stat-card-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--dark-color);
+}
+
+.stat-card-label {
+    font-size: 0.8rem;
+    color: var(--dark-gray-color);
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+.stat-card-trend {
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+}
+.stat-card-trend.positive { color: var(--success-color); }
+.stat-card-trend.negative { color: var(--danger-color); }
+
+/* Card Variants */
+.stat-card-blue .stat-card-icon { color: var(--primary-color); }
+.stat-card-green .stat-card-icon { color: var(--success-color); }
+.stat-card-orange .stat-card-icon { color: var(--warning-color); }
+.stat-card-purple .stat-card-icon { color: var(--purple-color); }
+
+/* 🔶 APPOINTMENT CARDS
+   =================================================================== */
+.appointment-card {
+    background-color: #fff;
+    border-left: 4px solid var(--primary-color);
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.3s ease;
+    position: relative;
+}
+
+.appointment-card:hover {
+    box-shadow: var(--shadow-md);
+}
+.appointment-card.status-completed { border-left-color: var(--success-color); }
+.appointment-card.status-cancelled { border-left-color: var(--danger-color); }
+
+.appointment-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--medium-gray-color);
+}
+
+.appointment-time {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.appointment-patient-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.appointment-card-body {
+    padding: 0.5rem 0;
+}
+
+.appointment-card-footer {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--medium-gray-color);
+}
+
+.appointment-status {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}
+
+/* 🔶 DOCTOR/PATIENT LIST ITEMS
+   =================================================================== */
+.list-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--medium-gray-color);
+    transition: background-color 0.2s ease;
+}
+
+.list-item:last-child {
+    border-bottom: none;
+}
+
+.list-item:hover {
+    background-color: var(--light-gray-color);
+    cursor: pointer;
+}
+
+.list-item-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    margin-right: 1rem;
+    background-color: var(--medium-gray-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.list-item-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.list-item-name {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.list-item-meta {
+    font-size: 0.85rem;
+    color: var(--dark-gray-color);
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.list-item-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+/* 🔶 TIMELINE STYLES
+   =================================================================== */
+.timeline {
+    position: relative;
+    padding-left: 30px;
+    border-left: 2px solid var(--medium-gray-color);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -38px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    border: 3px solid #fff;
+}
+
+.timeline-date {
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 0.5rem;
+}
+
+.timeline-content {
+    background-color: #fff;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+}
+
+/* 🔶 SPECIALIZATION CARDS
+   =================================================================== */
+.specialization-card {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--medium-gray-color);
+    border-radius: var(--border-radius);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background-color: #fff;
+}
+
+.specialization-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-5px);
+}
+
+.specialization-icon {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+.specialization-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.specialization-count {
+    font-size: 0.9rem;
+    color: var(--dark-gray-color);
+}
+
+/* 🔶 SEARCH & FILTER BAR
+   =================================================================== */
+.search-filter-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.search-input {
+    flex-grow: 1;
+    min-width: 250px;
+}
+
+.filter-select {
+    min-width: 150px;
+}
+
+/* 🔶 TABLE ENHANCEMENTS
+   =================================================================== */
+.dashboard-table {
+    width: 100%;
+    background-color: #fff;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.dashboard-table thead {
+    background-color: var(--light-gray-color);
+}
+
+.dashboard-table th, .dashboard-table td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+}
+
+.dashboard-table tbody tr {
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid var(--medium-gray-color);
+}
+.dashboard-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.dashboard-table tbody tr:hover {
+    background-color: #eef7ff;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+/* 🔶 EMPTY STATES
+   =================================================================== */
+.empty-state {
+    text-align: center;
+    padding: 4rem 1.5rem;
+    color: var(--dark-gray-color);
+    background-color: #fff;
+    border-radius: var(--border-radius);
+    border: 2px dashed var(--medium-gray-color);
+}
+
+.empty-state-icon {
+    font-size: 4rem;
+    color: var(--medium-gray-color);
+    margin-bottom: 1.5rem;
+}
+
+.empty-state-text {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--dark-color);
+}
+
+.empty-state-subtext {
+    margin-bottom: 1.5rem;
+}
+
+/* 🔶 QUICK ACTIONS
+   =================================================================== */
+.quick-actions {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    z-index: 1050;
+}
+
+.quick-action-button {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: #fff;
+    border: none;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.quick-action-button:hover {
+    transform: scale(1.1);
+    background-color: #0b5ed7;
+}
+
+/* 🔶 LOADING STATES
+   =================================================================== */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--medium-gray-color);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.skeleton-loader {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: pulse 1.5s infinite;
+    border-radius: var(--border-radius);
+    color: transparent !important;
+}
+
+@keyframes pulse {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* 🔶 RESPONSIVE ADJUSTMENTS
+   =================================================================== */
+/* Tablet */
+@media (max-width: 768px) {
+    .dashboard-content {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .appointment-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .dashboard-container {
+        padding: 1rem;
+    }
+    .dashboard-content {
+        grid-template-columns: 1fr;
+    }
+    .list-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    .list-item-actions {
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+    .search-filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* Create dashboard-specific stylesheet (static/css/dashboard.css).
+
+INCLUDE:
+
+🔶 DASHBOARD LAYOUT
+* .dashboard-container:
+  - Display grid or flex
+  - Gap between sections
+  - Padding
+
+* .dashboard-header:
+  - Display flex
+  - Justify space between
+  - Align items center
+  - Margin bottom
+  - Border bottom
+
+* .dashboard-content:
+  - Grid layout for cards
+  - Responsive columns (4 → 2 → 1)
+
+🔶 STAT CARDS
+* .stat-card:
+  - Background gradient (subtle)
+  - Border radius
+  - Padding
+  - Box shadow
+  - Transition (scale on hover)
+  - Min height
+
+* .stat-card-icon:
+  - Font size large (3rem)
+  - Color based on card type
+  - Margin bottom
+
+* .stat-card-value:
+  - Font size very large (2.5rem)
+  - Font weight bold
+  - Color dark
+
+* .stat-card-label:
+  - Font size small
+  - Color gray
+  - Text transform uppercase
+
+* .stat-card-trend:
+  - Font size small
+  - Color based on positive/negative
+  - Arrow icon
+
+* Variants: .stat-card-blue, .stat-card-green, .stat-card-orange, .stat-card-purple
+
+🔶 APPOINTMENT CARDS
+* .appointment-card:
+  - Background white
+  - Border left (4px, color varies by status)
+  - Border radius
+  - Padding
+  - Margin bottom
+  - Box shadow (subtle)
+  - Transition (hover effect)
+
+* .appointment-card-header:
+  - Display flex
+  - Justify space between
+  - Align items center
+  - Padding bottom
+  - Border bottom
+
+* .appointment-card-body:
+  - Padding vertical
+  - Display grid or flex
+
+* .appointment-card-footer:
+  - Display flex
+  - Gap between buttons
+  - Padding top
+  - Border top
+
+* .appointment-time:
+  - Font size large
+  - Font weight bold
+  - Color primary
+
+* .appointment-patient-info:
+  - Display flex
+  - Align items center
+  - Gap
+
+* .appointment-status:
+  - Badge styling
+  - Position absolute (top-right)
+
+🔶 DOCTOR/PATIENT LIST ITEMS
+* .list-item:
+  - Display flex
+  - Align items center
+  - Padding
+  - Border bottom
+  - Transition
+
+* .list-item:hover:
+  - Background light gray
+  - Cursor pointer
+
+* .list-item-avatar:
+  - Width 50px
+  - Height 50px
+  - Border radius 50%
+  - Margin right
+  - Background light blue
+  - Display flex center
+  - Icon or initials
+
+* .list-item-content:
+  - Flex grow
+  - Display flex column
+
+* .list-item-name:
+  - Font weight 600
+  - Color dark
+
+* .list-item-meta:
+  - Font size small
+  - Color gray
+  - Display flex
+  - Gap
+
+* .list-item-actions:
+  - Display flex
+  - Gap
+  - Margin left auto
+
+🔶 TIMELINE STYLES
+* .timeline:
+  - Position relative
+  - Padding left 30px
+
+* .timeline::before:
+  - Content ''
+  - Position absolute
+  - Left 0
+  - Top 0
+  - Bottom 0
+  - Width 2px
+  - Background gray
+
+* .timeline-item:
+  - Position relative
+  - Margin bottom 30px
+  - Padding left 20px
+
+* .timeline-item::before:
+  - Content ''
+  - Position absolute
+  - Left -24px
+  - Width 12px
+  - Height 12px
+  - Border radius 50%
+  - Background primary color
+  - Border 2px solid white
+
+* .timeline-date:
+  - Font weight bold
+  - Color primary
+  - Margin bottom 10px
+
+* .timeline-content:
+  - Background white
+  - Padding
+  - Border radius
+  - Box shadow
+
+🔶 SPECIALIZATION CARDS
+* .specialization-card:
+  - Text align center
+  - Padding
+  - Border 2px solid light gray
+  - Border radius
+  - Transition
+  - Cursor pointer
+
+* .specialization-card:hover:
+  - Border color primary
+  - Box shadow
+  - Transform translateY(-5px)
+
+* .specialization-icon:
+  - Font size 3rem
+  - Color primary
+  - Margin bottom
+
+* .specialization-name:
+  - Font weight 600
+  - Margin bottom
+
+* .specialization-count:
+  - Font size small
+  - Color gray
+
+🔶 SEARCH & FILTER BAR
+* .search-filter-bar:
+  - Display flex
+  - Gap
+  - Margin bottom
+  - Flex wrap
+
+* .search-input:
+  - Flex grow
+  - Min width 250px
+
+* .filter-select:
+  - Min width 150px
+
+* .filter-button:
+  - Padding horizontal
+
+🔶 TABLE ENHANCEMENTS
+* .dashboard-table:
+  - Width 100%
+  - Background white
+  - Border radius
+  - Overflow hidden
+
+* .dashboard-table thead:
+  - Background light gray
+
+* .dashboard-table tbody tr:
+  - Transition
+  - Border bottom
+
+* .dashboard-table tbody tr:hover:
+  - Background very light blue
+
+* .action-buttons:
+  - Display flex
+  - Gap 5px
+  - Justify center
+
+* .action-button:
+  - Padding 5px 10px
+  - Border radius
+  - Font size small
+  - Border none
+  - Cursor pointer
+  - Transition
+
+🔶 EMPTY STATES
+* .empty-state:
+  - Text align center
+  - Padding 60px 20px
+  - Color gray
+
+* .empty-state-icon:
+  - Font size 4rem
+  - Color light gray
+  - Margin bottom 20px
+
+* .empty-state-text:
+  - Font size large
+  - Margin bottom 10px
+
+* .empty-state-subtext:
+  - Color gray
+  - Margin bottom 20px
+
+🔶 QUICK ACTIONS
+* .quick-actions:
+  - Position fixed (bottom-right)
+  - Display flex column
+  - Gap
+  - Z-index 999
+
+* .quick-action-button:
+  - Width 60px
+  - Height 60px
+  - Border radius 50%
+  - Background primary
+  - Color white
+  - Border none
+  - Box shadow large
+  - Cursor pointer
+  - Transition
+
+* .quick-action-button:hover:
+  - Transform scale(1.1)
+
+🔶 LOADING STATES
+* .loading-spinner:
+  - Display inline-block
+  - Width 20px
+  - Height 20px
+  - Border 3px solid light gray
+  - Border-top-color primary
+  - Border-radius 50%
+  - Animation spin 1s linear infinite
+
+* @keyframes spin:
+  - 0%: transform rotate(0deg)
+  - 100%: transform rotate(360deg)
+
+* .skeleton-loader:
+  - Background linear gradient
+  - Animation pulse
+  - Border radius
+
+🔶 RESPONSIVE ADJUSTMENTS
+* Tablet (max 768px):
+  - Stat cards: 2 columns
+  - Dashboard content: reduce padding
+  - Hide some table columns
+
+* Mobile (max 576px):
+  - Stat cards: 1 column
+  - Stack horizontal elements
+  - Full-width buttons
+  - Adjust font sizes
+  - Hide advanced filters
+
+OUTPUT: Complete dashboard.css with all styles, organized and commented */

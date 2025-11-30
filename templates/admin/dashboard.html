@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - MedDoc HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f4f7f6; /* Light gray background */
+    }
+    .dashboard-header {
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+    .stat-card .card-body {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .stat-card .stat-icon {
+        font-size: 3.5rem;
+        opacity: 0.3;
+    }
+    .stat-card .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+    .card-title {
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+    /* Card Colors */
+    .border-left-primary { border-left: 5px solid #0d6efd; }
+    .border-left-success { border-left: 5px solid #198754; }
+    .border-left-warning { border-left: 5px solid #ffc107; }
+    .border-left-info { border-left: 5px solid #0dcaf0; }
+
+    .table-responsive {
+        border-radius: 8px;
+    }
+    .table thead {
+        background-color: #e9ecef;
+    }
+    .table td, .table th {
+        vertical-align: middle;
+    }
+    .action-buttons .btn {
+        margin: 0 2px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+
+    <!-- DASHBOARD HEADER -->
+    <div class="dashboard-header d-flex flex-column flex-md-row justify-content-between align-items-center">
+        <div>
+            <h1 class="h2">Admin Dashboard</h1>
+            <p class="text-muted">Welcome back, {{ current_user.username }}!</p>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="me-3 text-end">
+                <div id="current-date" class="fw-bold"></div>
+                <div id="current-time" class="small text-muted"></div>
+            </div>
+            <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary me-2"><i class="fas fa-user-md me-2"></i>Add Doctor</a>
+            <a href="{{ url_for('admin.appointments') }}" class="btn btn-outline-primary"><i class="fas fa-calendar-alt me-2"></i>View Appointments</a>
+        </div>
+    </div>
+
+    <!-- STATISTICS CARDS -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card border-left-primary h-100">
+                <div class="card-body">
+                    <div>
+                        <div class="card-title text-primary">Total Patients</div>
+                        <div class="stat-number">{{ patient_count | default('0') }}</div>
+                        <div class="text-muted small mt-1">+5 this week</div>
+                    </div>
+                    <i class="fas fa-users stat-icon text-primary"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card border-left-success h-100">
+                <div class="card-body">
+                    <div>
+                        <div class="card-title text-success">Total Doctors</div>
+                        <div class="stat-number">{{ doctor_count | default('0') }}</div>
+                        <div class="text-muted small mt-1">3 Cardiologists</div>
+                    </div>
+                    <i class="fas fa-user-md stat-icon text-success"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card border-left-warning h-100">
+                <div class="card-body">
+                    <div>
+                        <div class="card-title text-warning">Appointments</div>
+                        <div class="stat-number">{{ appointment_count | default('0') }}</div>
+                        <div class="text-muted small mt-1"><b>Today:</b> 5 / <b>This Week:</b> 25</div>
+                    </div>
+                    <i class="fas fa-calendar-check stat-icon text-warning"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card border-left-info h-100">
+                <div class="card-body">
+                    <div>
+                        <div class="card-title text-info">Completed Treatments</div>
+                        <div class="stat-number">{{ treatment_count | default('0') }}</div>
+                        <div class="text-muted small mt-1">This month</div>
+                    </div>
+                    <i class="fas fa-check-circle stat-icon text-info"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- RECENT APPOINTMENTS -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Appointments</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in recent_appointments %}
+                                <tr>
+                                    <td>#{{ appt.id }}</td>
+                                    <td>{{ appt.patient.full_name }}</td>
+                                    <td>Dr. {{ appt.doctor.full_name }}</td>
+                                    <td>{{ appt.date.strftime('%d %b %Y') }}, {{ appt.time.strftime('%I:%M %p') }}</td>
+                                    <td>
+                                        {% if appt.status == 'Booked' %}
+                                            <span class="badge bg-primary">Booked</span>
+                                        {% elif appt.status == 'Completed' %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% elif appt.status == 'Cancelled' %}
+                                            <span class="badge bg-danger">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="action-buttons">
+                                        <a href="#" class="btn btn-sm btn-outline-info" title="View"><i class="fas fa-eye"></i></a>
+                                        <a href="#" class="btn btn-sm btn-outline-danger" title="Cancel"><i class="fas fa-times"></i></a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">No recent appointments found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ url_for('admin.appointments') }}">View All Appointments</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- DOCTORS LIST -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Registered Doctors</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for doctor in doctors %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Dr. {{ doctor.full_name }}</strong>
+                                <div class="small text-muted">{{ doctor.specialization }}</div>
+                            </div>
+                            <div>
+                                {% if doctor.status == 'Active' %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                                <a href="{{ url_for('admin.edit_doctor', doctor_id=doctor.id) }}" class="btn btn-sm btn-outline-secondary ms-2" title="Edit"><i class="fas fa-pencil-alt"></i></a>
+                            </div>
+                        </li>
+                        {% else %}
+                        <li class="list-group-item text-center text-muted py-4">No doctors found.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                 <div class="card-footer text-center">
+                    <a href="{{ url_for('admin.doctors') }}">Manage All Doctors</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function updateDateTime() {
+        const now = new Date();
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+        
+        document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', dateOptions);
+        document.getElementById('current-time').textContent = now.toLocaleTimeString('en-US', timeOptions);
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000); // Update every second
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments</title>
+    <!-- Assuming Bootstrap 5 and Font Awesome for icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .main-content {
+            padding: 2rem;
+        }
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        .appointment-card {
+            margin-bottom: 1.5rem;
+            border-left: 5px solid #0d6efd; /* Blue for booked */
+            transition: box-shadow 0.2s ease-in-out;
+        }
+        .appointment-card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .appointment-card.status-completed {
+            border-left-color: #198754; /* Green */
+        }
+        .appointment-card.status-cancelled {
+            border-left-color: #dc3545; /* Red */
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .patient-info .name {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        .patient-info .details span {
+            margin-right: 1rem;
+            color: #6c757d;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 4rem 0;
+            border: 2px dashed #dee2e6;
+            border-radius: 0.5rem;
+            background-color: #fff;
+        }
+        .empty-state .icon {
+            font-size: 4rem;
+            color: #6c757d;
+        }
+        .nav-tabs .nav-link .badge {
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- This would be your base.html content -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Doctor's Dashboard</a>
+            <!-- Other navbar content -->
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <!-- Jinja2 content block -->
+        {% block content %}
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- PAGE HEADER -->
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2">My Appointments</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/doctor/dashboard">Doctor</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Appointments</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white">
+                <!-- FILTER & TABS -->
+                <ul class="nav nav-tabs card-header-tabs" id="appointmentTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">All</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="today-tab" data-bs-toggle="tab" data-bs-target="#today" type="button" role="tab">
+                            Today <span class="badge rounded-pill bg-danger">{{ today_count or 0 }}</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">Upcoming</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" role="tab">Completed</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled" type="button" role="tab">Cancelled</button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4 align-items-center">
+                    <div class="col-md-5">
+                        <input type="text" class="form-control" placeholder="Search by patient name...">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="date" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select">
+                            <option selected>Filter by status...</option>
+                            <option value="booked">Booked</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- APPOINTMENTS LIST -->
+                <div class="tab-content" id="appointmentTabsContent">
+                    <div class="tab-pane fade show active" id="all" role="tabpanel">
+                        {% if appointments %}
+                            {% for appointment in appointments %}
+                                {% set status_class = {
+                                    'Booked': '', 
+                                    'Completed': 'status-completed', 
+                                    'Cancelled': 'status-cancelled'
+                                }.get(appointment.status, '') %}
+                                {% set status_badge = {
+                                    'Booked': 'bg-primary', 
+                                    'Completed': 'bg-success', 
+                                    'Cancelled': 'bg-danger'
+                                }.get(appointment.status, 'bg-secondary') %}
+
+                                <div class="card appointment-card {{ status_class }}">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="text-muted small">ID: {{ appointment.id }}</span>
+                                            <h5 class="mb-0">{{ appointment.datetime|date:"l, F j, Y 'at' g:i A" }}</h5>
+                                        </div>
+                                        <span class="badge {{ status_badge }}">{{ appointment.status }}</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ appointment.patient.photo_url or 'https://via.placeholder.com/60' }}" class="rounded-circle me-3" alt="Patient" width="60" height="60">
+                                            <div class="patient-info">
+                                                <div class="name">{{ appointment.patient.name }}</div>
+                                                <div class="details">
+                                                    <span><i class="fas fa-birthday-cake me-1"></i> {{ appointment.patient.age }} years</span>
+                                                    <span><i class="fas fa-venus-mars me-1"></i> {{ appointment.patient.gender }}</span>
+                                                    <span><i class="fas fa-phone-alt me-1"></i> {{ appointment.patient.phone }}</span>
+                                                    {% if appointment.patient.blood_group %}
+                                                        <span><i class="fas fa-tint me-1"></i> {{ appointment.patient.blood_group }}</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% if appointment.notes %}
+                                            <p class="mt-3 mb-0 fst-italic bg-light p-2 rounded"><strong>Notes:</strong> {{ appointment.notes }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">Booked on: {{ appointment.booking_date|date:"F j, Y" }}</small>
+                                        <div>
+                                            {% if appointment.status == 'Booked' %}
+                                                <a href="#" class="btn btn-sm btn-outline-secondary"><i class="fas fa-history me-1"></i> Patient History</a>
+                                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#completeAppointmentModal" data-appointment-id="{{ appointment.id }}" data-patient-name="{{ appointment.patient.name }}">
+                                                    <i class="fas fa-check-circle me-1"></i> Mark as Completed
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger"><i class="fas fa-times-circle me-1"></i> Cancel</button>
+                                            {% elif appointment.status == 'Completed' %}
+                                                <a href="#" class="btn btn-sm btn-info text-white"><i class="fas fa-notes-medical me-1"></i> View Treatment</a>
+                                                <a href="#" class="btn btn-sm btn-outline-secondary"><i class="fas fa-history me-1"></i> Patient History</a>
+                                            {% elif appointment.status == 'Cancelled' %}
+                                                <p class="mb-0 text-danger"><small><strong>Reason:</strong> {{ appointment.cancel_reason or 'Not provided' }}</small></p>
+                                                <a href="#" class="btn btn-sm btn-secondary"><i class="fas fa-info-circle me-1"></i> View Details</a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <!-- EMPTY STATE -->
+                            <div class="empty-state">
+                                <div class="icon"><i class="fas fa-calendar-times"></i></div>
+                                <h5>No Appointments Found</h5>
+                                <p class="text-muted">You do not have any appointments scheduled yet.</p>
+                                <a href="{{ url_for('doctor_availability_settings') }}" class="btn btn-outline-primary mt-2">
+                                    Check Your Availability Settings
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <!-- Other tab panes would go here -->
+                </div>
+
+                <!-- PAGINATION -->
+                {% if appointments %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% endblock %}
+    </div>
+
+    <!-- MODAL: MARK AS COMPLETED -->
+    <div class="modal fade" id="completeAppointmentModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="completeModalLabel">Complete Appointment & Add Treatment Record</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="completeAppointmentForm" method="POST" action="">
+            <div class="modal-body">
+                <p>You are completing the appointment for <strong id="patientNameToComplete"></strong>.</p>
+                <!-- CSRF Token -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="appointment_id" id="appointmentIdInput">
+                
+                <div class="mb-3">
+                    <label for="diagnosis" class="form-label">Diagnosis <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="diagnosis" name="diagnosis" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="prescription" class="form-label">Prescription / Medication <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="prescription" name="prescription" rows="4" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="additional_notes" class="form-label">Additional Notes</label>
+                    <textarea class="form-control" id="additional_notes" name="additional_notes" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="treatment_date" class="form-label">Treatment Date</label>
+                    <input type="datetime-local" class="form-control" id="treatment_date" name="treatment_date" value="">
+                </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Save Treatment Record</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const completeAppointmentModal = document.getElementById('completeAppointmentModal');
+            if (completeAppointmentModal) {
+                completeAppointmentModal.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const appointmentId = button.getAttribute('data-appointment-id');
+                    const patientName = button.getAttribute('data-patient-name');
+                    
+                    // Update modal content
+                    const modalPatientName = completeAppointmentModal.querySelector('#patientNameToComplete');
+                    const appointmentIdInput = completeAppointmentModal.querySelector('#appointmentIdInput');
+                    const form = completeAppointmentModal.querySelector('#completeAppointmentForm');
+                    const treatmentDateInput = completeAppointmentModal.querySelector('#treatment_date');
+
+                    modalPatientName.textContent = patientName;
+                    appointmentIdInput.value = appointmentId;
+                    
+                    // Set the form action URL dynamically
+                    form.action = `/doctor/appointments/complete/${appointmentId}`;
+
+                    // Auto-fill treatment date to now
+                    const now = new Date();
+                    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                    treatmentDateInput.value = now.toISOString().slice(0,16);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

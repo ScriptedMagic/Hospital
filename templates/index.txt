@@ -1,0 +1,1531 @@
+<!-- 
+
+<!-- Create landing page (index.html) extending base.html.
+
+REQUIREMENTS:
+
+🔶 HEADER SECTION
+* Top navigation bar with:
+  * Logo on the left (text logo: "MedDoc HMS" with heart icon)
+  * Menu items: Features, About, Contact
+  * Right side: Login and Register buttons (styled)
+* Sticky header with white background
+
+🔶 HERO SECTION
+* Split layout (50-50 on desktop):
+  * Left side:
+    - Large heading: "Modern Hospital Management System"
+    - Subheading: "Streamline your healthcare operations with our comprehensive digital solution"
+    - Two CTA buttons: "Get Started" (primary), "Learn More" (secondary)
+  * Right side:
+    - Hero image or illustration (hospital/doctor theme)
+    - Floating cards with icons showing features
+
+🔶 FEATURES SECTION
+* Section title: "Key Features"
+* Grid of 6 feature cards (3 columns on desktop):
+  1. Patient Management - icon, title, description
+  2. Doctor Portal - icon, title, description
+  3. Appointment Scheduling - icon, title, description
+  4. Treatment Records - icon, title, description
+  5. Admin Dashboard - icon, title, description
+  6. Secure & Reliable - icon, title, description
+* Each card with icon, hover effect, shadow
+
+🔶 HOW IT WORKS SECTION
+* Section title: "How It Works"
+* 3-step process with numbers:
+  1. Register/Login
+  2. Book Appointment
+  3. Get Treatment
+* Visual flow with connecting lines or arrows
+
+🔶 STATISTICS SECTION
+* Dark background
+* 4 statistics boxes:
+  - 1000+ Patients
+  - 50+ Doctors
+  - 20+ Specializations
+  - 5000+ Appointments
+* Animated counters (optional)
+
+🔶 CTA SECTION
+* Prominent section with background color
+* Heading: "Ready to Transform Your Hospital?"
+* Button: "Start Your Free Trial"
+
+🔶 FOOTER
+* 4 columns:
+  1. About (logo, description)
+  2. Quick Links (Features, Pricing, Contact)
+  3. Legal (Privacy, Terms, Security)
+  4. Contact (Email, Phone, Address)
+* Bottom bar: Copyright © 2025 MedDoc HMS
+
+DESIGN:
+* Modern, clean, professional
+* Medical color scheme (blues, whites, teals)
+* Smooth animations on scroll
+* Fully responsive
+* High-quality imagery
+* CTAs stand out
+
+TECHNICAL:
+* Extends base.html
+* Use {% block content %}
+* Include Font Awesome icons
+* Add custom CSS in {% block extra_css %} if needed
+* Optional JavaScript for animations in {% block extra_js %}
+
+OUTPUT: Complete index.html landing page --> -->
+
+
+
+Base .html
+
+
+
+<!-- Create a base Jinja2 template (base.html) for the Hospital Management System.
+
+STRUCTURE:
+
+🔶 DOCTYPE AND HEAD
+* HTML5 doctype
+* Meta charset UTF-8
+* Meta viewport for responsive design
+* Title block: {% block title %}Hospital Management System{% endblock %}
+* Bootstrap 5.3 CSS CDN
+* Font Awesome 6.4 CDN for icons
+* Google Fonts: Poppins (300, 400, 500, 600, 700)
+* Custom CSS: <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+* Additional CSS block: {% block extra_css %}{% endblock %}
+
+🔶 BODY
+* Navigation bar (conditional based on user type):
+  - If user is authenticated:
+    * Logo/Brand: "MedDoc HMS"
+    * If admin: Links to Admin Dashboard, Doctors, Patients, Appointments
+    * If doctor: Links to Dashboard, Appointments, Availability
+    * If patient: Links to Dashboard, Book Appointment, My Appointments
+    * User dropdown: Profile, Logout
+  - If not authenticated:
+    * Logo
+    * Links: Home, Login, Register
+
+🔶 FLASH MESSAGES
+* Display flash messages with Bootstrap alerts
+* Categories: success (green), error (red), warning (yellow), info (blue)
+* Dismissible alerts
+
+🔶 MAIN CONTENT
+* Container div
+* {% block content %}{% endblock %}
+
+🔶 FOOTER
+* Copyright notice
+* Links: About, Contact, Privacy Policy
+* Social media icons
+
+🔶 SCRIPTS
+* Bootstrap 5.3 JS Bundle CDN
+* jQuery 3.7 CDN (optional)
+* Custom JS: <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+* Additional script block: {% block extra_js %}{% endblock %}
+
+DESIGN REQUIREMENTS:
+* Clean, modern, professional medical theme
+* Responsive navbar (hamburger menu on mobile)
+* Sticky header
+* Smooth transitions
+* Accessible (ARIA labels)
+
+OUTPUT: Complete base.html template -->
+
+
+Login
+
+
+<!-- Create login page (login.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE LAYOUT
+* Centered card design (max-width: 450px)
+* White card with shadow on colored background
+* Hospital/medical themed background image (subtle, low opacity)
+
+🔶 CARD HEADER
+* Icon: User/Login icon (Font Awesome)
+* Heading: "Login to Your Account"
+* Subheading: "Access your dashboard"
+
+🔶 LOGIN FORM
+* Form method POST, novalidate
+* CSRF token: {{ form.hidden_tag() }}
+* Fields:
+  1. Email/Username field:
+     - Label: "Email or Username"
+     - Input type: text
+     - Icon inside input (envelope icon)
+     - Placeholder: "Enter your email"
+     - Required, autofocus
+     - Display validation errors below field
+  
+  2. Password field:
+     - Label: "Password"
+     - Input type: password
+     - Icon inside input (lock icon)
+     - Placeholder: "Enter your password"
+     - Required
+     - Toggle visibility button (eye icon)
+     - Display validation errors below field
+  
+  3. Remember Me checkbox:
+     - Checkbox + label
+     - Optional
+  
+  4. Submit button:
+     - Full width
+     - Text: "Login"
+     - Primary color
+     - Loading spinner on click (optional)
+
+🔶 ADDITIONAL LINKS
+* "Forgot Password?" link (right-aligned, small text)
+* Divider line
+* "Don't have an account? Register here" (centered, highlighted link)
+
+🔶 USER TYPE NOTICE
+* Small info box: "Login as: Admin, Doctor, or Patient"
+* Different colored badges
+
+🔶 DEMO CREDENTIALS (optional, for testing)
+* Collapsible section showing:
+  - Admin: admin / admin123
+  - Demo Doctor: doctor1@hospital.com / password
+  - Demo Patient: patient1@hospital.com / password
+
+DESIGN REQUIREMENTS:
+* Clean, modern form design
+* Input fields with proper spacing
+* Focus states with color change
+* Error messages in red below fields
+* Success/error flash messages at top
+* Smooth transitions
+* Fully responsive (mobile-friendly)
+
+TECHNICAL:
+* Extends base.html
+* Use WTForms rendering: {{ form.field_name }}
+* Handle form errors: {% if form.field_name.errors %}
+* Flash message display
+* Client-side validation (HTML5)
+* Optional: JavaScript for password toggle
+
+OUTPUT: Complete login.html page -->
+
+Register
+
+<!-- Create patient registration page (register.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE LAYOUT
+* Centered form container (max-width: 600px)
+* Card design with shadow
+* Medical themed background
+
+🔶 FORM HEADER
+* Icon: User-plus icon
+* Heading: "Patient Registration"
+* Subheading: "Create your account to book appointments"
+
+🔶 REGISTRATION FORM
+* Multi-step or single-page form
+* Form method POST
+* CSRF token
+
+FIELDS (organized in sections):
+
+**Personal Information:**
+1. Full Name (required)
+2. Email (required, email validation)
+3. Phone Number (required, 10 digits)
+4. Date of Birth (required, date picker)
+5. Gender (select: Male/Female/Other)
+6. Blood Group (select: A+, A-, B+, B-, O+, O-, AB+, AB-)
+
+**Account Security:**
+7. Password (required, min 6 characters, strength indicator)
+8. Confirm Password (required, must match)
+
+**Address:**
+9. Address (textarea, optional)
+
+**Agreement:**
+10. Terms & Conditions checkbox (required)
+
+**Submit Button:**
+* Full width
+* Text: "Register"
+* Primary color
+
+🔶 FIELD DESIGN
+* Each field with:
+  - Label (bold, above input)
+  - Input/select box (with icon if applicable)
+  - Placeholder text
+  - Helper text (small, gray)
+  - Validation error display (red, below field)
+* Proper spacing between fields
+* Required fields marked with asterisk (*)
+
+🔶 PASSWORD STRENGTH INDICATOR
+* Visual bar showing strength (weak/medium/strong)
+* Color-coded (red/yellow/green)
+* Requirements checklist:
+  - Minimum 6 characters
+  - Contains letter and number
+
+🔶 FOOTER
+* "Already have an account? Login here" link
+* Back to home link
+
+DESIGN:
+* Clean, organized layout
+* Grouped fields with subtle borders/backgrounds
+* Proper form spacing
+* Focus states
+* Responsive (stack on mobile)
+* Accessible labels and ARIA attributes
+
+TECHNICAL:
+* Extends base.html
+* Render WTForms fields
+* Client and server-side validation
+* Display all form errors
+* Flash messages for success/failure
+* Optional: JavaScript for password strength meter
+
+OUTPUT: Complete register.html page -->
+
+
+add_doctor.html
+
+
+<!-- Create add/edit doctor form page (admin/add_doctor.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "Add New Doctor" or "Edit Doctor" (conditional)
+* Breadcrumb: Admin / Manage Doctors / Add Doctor
+* Back button to doctors list
+
+🔶 FORM CONTAINER
+* Card layout with form
+* Form method POST
+* CSRF token
+
+FORM FIELDS:
+
+**Basic Information Section:**
+1. Full Name (required)
+   - Text input
+   - Placeholder: "Dr. John Doe"
+
+2. Email (required)
+   - Email input
+   - Placeholder: "doctor@hospital.com"
+   - Unique validation message
+
+3. Phone Number (required)
+   - Tel input
+   - Placeholder: "9876543210"
+   - 10 digit validation
+
+4. Password (required for new, optional for edit)
+   - Password input
+   - Min 6 characters
+   - Show/hide toggle
+   - Note: "Leave blank to keep current password" (if editing)
+
+**Professional Details Section:**
+5. Specialization (required)
+   - Select dropdown
+   - Options: Cardiology, Neurology, Orthopedics, Pediatrics, Dermatology, ENT, General Medicine, etc.
+
+6. Experience (years) (required)
+   - Number input
+   - Min: 0, Max: 50
+
+7. Qualification (required)
+   - Textarea
+   - Placeholder: "MBBS, MD (Medicine)"
+   - Max 500 characters
+
+**Additional Information:**
+8. Status (optional, for edit only)
+   - Radio buttons or toggle: Active / Inactive
+
+🔶 FORM BUTTONS
+* Submit button: "Add Doctor" or "Update Doctor"
+* Cancel button: Link back to manage doctors
+* Space between buttons
+
+🔶 VALIDATION
+* Real-time validation on blur
+* Display errors below each field
+* Required field indicators (*)
+* Success message on submission
+
+🔶 HELPER TEXTS
+* Small gray text below some fields explaining format
+* Example: "Phone: 10 digits without country code"
+
+DESIGN:
+* Two-column layout on desktop
+* Single column on mobile
+* Clear section headings
+* Proper spacing between fields
+* Focus states
+* Error states (red border + message)
+* Disabled submit button until valid
+
+TECHNICAL:
+* Extends base.html
+* WTForms rendering
+* Pre-fill data if editing (doctor object)
+* Conditional rendering for edit vs add
+* Client-side validation (HTML5)
+* Server-side validation
+* Flash messages
+* Redirect after successful submission
+
+OUTPUT: Complete admin/add_doctor.html page -->
+
+admin dashboard.html
+
+<!-- Create admin dashboard (admin/dashboard.html) extending base.html.
+
+STRUCTURE:
+
+🔶 DASHBOARD HEADER
+* Page title: "Admin Dashboard"
+* Subtitle: "Welcome back, {{ current_user.username }}"
+* Date and time display
+* Quick actions: Add Doctor, View Appointments buttons
+
+🔶 STATISTICS CARDS (4 cards in row)
+* Card 1: Total Patients
+  - Large number (count)
+  - Icon: users
+  - Color: blue
+  - Small trend indicator (+5 this week)
+  
+* Card 2: Total Doctors
+  - Large number (count)
+  - Icon: user-md
+  - Color: green
+  - Small info (by specialization count)
+  
+* Card 3: Total Appointments
+  - Large number (count)
+  - Icon: calendar
+  - Color: orange
+  - Split: Today / This Week
+  
+* Card 4: Completed Treatments
+  - Large number (count)
+  - Icon: check-circle
+  - Color: teal
+  - This month count
+
+🔶 RECENT APPOINTMENTS SECTION
+* Section title: "Recent Appointments"
+* Table with columns:
+  - Appointment ID
+  - Patient Name
+  - Doctor Name
+  - Date & Time
+  - Status (badge: Booked/Completed/Cancelled)
+  - Actions (View, Cancel buttons)
+* Show last 10 appointments
+* "View All" link at bottom
+
+🔶 DOCTORS LIST SECTION
+* Section title: "Registered Doctors"
+* Grid or table view:
+  - Doctor Name
+  - Specialization
+  - Phone
+  - Total Appointments
+  - Status (Active/Inactive badge)
+  - Actions (Edit, Delete/Deactivate buttons)
+* Search and filter options
+* "Add New Doctor" button
+* Pagination if many doctors
+
+🔶 QUICK SEARCH SECTION
+* Search bar with dropdown:
+  - Search type selector (Doctor/Patient/Appointment)
+  - Search input field
+  - Search button
+* Recent searches (optional)
+
+🔶 ACTIVITY LOG (optional)
+* Recent system activities:
+  - New patient registration
+  - Doctor added
+  - Appointment booked
+  - Timestamp for each
+
+DESIGN:
+* Dashboard grid layout
+* Cards with shadows and hover effects
+* Color-coded status badges
+* Responsive tables
+* Icons for visual clarity
+* Action buttons clearly visible
+* Consistent spacing
+
+TECHNICAL:
+* Extends base.html
+* Pass data from backend:
+  - patient_count
+  - doctor_count
+  - appointment_count
+  - treatment_count
+  - recent_appointments list
+  - doctors list
+* Use Jinja2 loops for lists
+* Conditional rendering for empty states
+* Link buttons to respective routes
+* Flash messages display
+
+OUTPUT: Complete admin/dashboard.html page -->
+
+manage_doctoes.html
+
+
+<!-- Create doctor management page (admin/manage_doctors.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "Manage Doctors"
+* Breadcrumb: Admin / Manage Doctors
+* "Add New Doctor" button (primary, top-right)
+
+🔶 FILTERS & SEARCH
+* Search bar: Search by name or email
+* Filter dropdown: Filter by specialization
+* Status filter: All / Active / Inactive
+* Sort options: Name (A-Z), Recent, Specialization
+
+🔶 DOCTORS TABLE
+* Responsive table with columns:
+  1. # (Serial number)
+  2. Photo (small circular avatar, placeholder if none)
+  3. Name (clickable)
+  4. Email
+  5. Specialization (badge)
+  6. Phone
+  7. Experience (years)
+  8. Appointments (count)
+  9. Status (Active/Inactive toggle badge)
+  10. Actions dropdown:
+      - View Profile
+      - Edit
+      - View Appointments
+      - Deactivate/Activate
+      - Delete (with confirmation)
+
+🔶 EACH ROW DESIGN
+* Alternating row colors
+* Hover effect
+* Status badge color-coded (green=active, red=inactive)
+* Action buttons with icons
+* Delete button in red with confirm dialog
+
+🔶 PAGINATION
+* Show 10 doctors per page
+* Pagination controls at bottom
+* Page numbers and next/prev buttons
+
+🔶 EMPTY STATE
+* If no doctors:
+  - Icon: user-slash
+  - Message: "No doctors found"
+  - "Add your first doctor" button
+
+🔶 MODALS (optional)
+* Quick view modal: Show doctor details
+* Delete confirmation modal:
+  - Warning message
+  - "Are you sure?" text
+  - Cancel and Confirm buttons
+
+DESIGN:
+* Clean table layout
+* Clear action buttons
+* Status indicators easily visible
+* Responsive (table scrolls on mobile)
+* Loading states
+* Hover effects
+
+TECHNICAL:
+* Extends base.html
+* Receive doctors list from backend
+* Jinja2 loops for table rows
+* Conditional rendering for empty state
+* Links to edit route with doctor ID
+* JavaScript for delete confirmation
+* Flash messages for success/error
+* CSRF tokens for delete actions
+
+OUTPUT: Complete admin/manage_doctors.html page -->
+
+
+
+DOCTOR 
+appointments.html
+
+<!-- Create doctor's appointments page (doctor/appointments.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "My Appointments"
+* Breadcrumb: Doctor / Appointments
+* Date range selector (optional)
+
+🔶 FILTER & TABS
+* Tab navigation:
+  - All Appointments
+  - Today (highlighted count)
+  - Upcoming (next 7 days)
+  - Completed
+  - Cancelled
+* Search bar: Search by patient name
+* Date filter: Select specific date
+* Status filter dropdown
+
+🔶 APPOINTMENTS LIST
+* For each appointment, display card with:
+  
+  **Card Header:**
+  - Appointment ID (small, gray)
+  - Date and Time (large, bold)
+  - Status badge (Booked/Completed/Cancelled)
+  
+  **Card Body:**
+  - Patient information:
+    * Name (large font)
+    * Age, Gender
+    * Phone number
+    * Blood group (if available)
+  - Appointment notes (if any)
+  - Booking date (small text)
+  
+  **Card Footer:**
+  - Action buttons (conditional based on status):
+    * If Booked:
+      - "View Patient History" button (secondary)
+      - "Mark as Completed" button (primary)
+      - "Cancel Appointment" button (danger, outline)
+    * If Completed:
+      - "View Treatment Record" button
+      - "View Patient History" button
+    * If Cancelled:
+      - "View Details" button
+      - Cancelled reason display
+
+🔶 PAGINATION
+* Show 10 appointments per page
+* Page navigation at bottom
+
+🔶 EMPTY STATES
+* No appointments: 
+  - Icon and message
+  - "Check your availability settings" link
+
+🔶 MODAL: MARK AS COMPLETED
+* Opens when "Mark as Completed" clicked
+* Shows patient summary
+* Treatment form fields:
+  - Diagnosis (textarea, required)
+  - Prescription (textarea, required)
+  - Additional notes (textarea)
+  - Treatment date (auto-filled, editable)
+* Submit button: "Save Treatment Record"
+* Cancel button
+
+DESIGN:
+* Timeline-style layout (optional)
+* Clear separation between appointments
+* Color-coded status badges
+* Easy-to-scan information
+* Action buttons clearly visible
+* Responsive cards
+* Loading states
+
+TECHNICAL:
+* Extends base.html
+* Receive appointments list filtered by status
+* Jinja2 loops for appointments
+* Conditional rendering based on status
+* Forms with CSRF tokens
+* JavaScript for modals
+* AJAX for status updates (optional)
+* Flash messages for actions
+* Date formatting (e.g., "Today at 10:00 AM")
+
+OUTPUT: Complete doctor/appointments.html page -->
+
+availability.html
+
+<!-- Create doctor availability management page (doctor/availability.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "Manage Availability"
+* Subtitle: "Set your available time slots for the next 7 days"
+* Breadcrumb: Doctor / Availability
+
+🔶 CURRENT AVAILABILITY VIEW
+* Calendar/Grid view showing next 7 days:
+  - Date (day name + date)
+  - Available time slots displayed
+  - Status: Available/Unavailable
+  - Edit button for each day
+
+🔶 ADD AVAILABILITY FORM
+* Card with form title: "Add New Availability"
+* Form fields:
+  
+  1. Select Date (required)
+     - Date picker
+     - Min: today, Max: +7 days
+  
+  2. Start Time (required)
+     - Time picker
+     - Dropdown with 30-min intervals (09:00 - 17:00)
+  
+  3. End Time (required)
+     - Time picker
+     - Must be after start time
+     - Validation message
+  
+  4. Status
+     - Toggle: Available / Unavailable
+     - Default: Available
+  
+  5. Submit button: "Add Availability"
+
+🔶 EXISTING AVAILABILITY LIST
+* Section title: "Scheduled Availability"
+* Table/List showing all future availability:
+  - Date
+  - Day name
+  - Start Time - End Time
+  - Duration (calculated)
+  - Status badge
+  - Actions: Edit, Delete buttons
+* Grouped by date
+* Sorted chronologically
+
+🔶 BULK AVAILABILITY SETTER (optional)
+* Section: "Set Weekly Schedule"
+* For each day of week:
+  - Checkbox to enable
+  - Time range picker
+* "Apply to Next 7 Days" button
+* Quick setup for regular schedules
+
+🔶 AVAILABILITY RULES INFO
+* Info box explaining:
+  - Time slots are in 30-minute intervals
+  - Maximum advance booking: 7 days
+  - Patients can only book available slots
+  - Already booked slots cannot be deleted
+
+DESIGN:
+* Calendar-style layout for current availability
+* Clear form with proper labels
+* Color-coded availability status
+* Green = Available, Red = Unavailable
+* Easy-to-use time pickers
+* Responsive layout
+* Visual feedback on actions
+
+TECHNICAL:
+* Extends base.html
+* Form with CSRF token
+* Receive availability list from backend
+* Validation for time ranges
+* Check for conflicts
+* Cannot delete if appointments exist
+* JavaScript for:
+  - Time validation
+  - Date restrictions
+  - Bulk operations (optional)
+* Flash messages
+* Redirect after successful add/edit
+
+OUTPUT: Complete doctor/availability.html page -->
+
+patient_history.html
+
+<!-- Create patient medical history page (doctor/patient_history.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "Patient Medical History"
+* Breadcrumb: Doctor / Patient History
+* Back button to appointments
+
+🔶 PATIENT PROFILE CARD
+* Card at top with patient info:
+  - Photo placeholder (left)
+  - Patient details (right):
+    * Full Name (large)
+    * Patient ID
+    * Age, Gender
+    * Blood Group
+    * Phone, Email
+    * Address
+    * Registration date
+
+🔶 MEDICAL HISTORY TIMELINE
+* Section title: "Treatment History"
+* If no history: Empty state message
+* Vertical timeline layout showing all past appointments:
+  
+  For each treatment record:
+  **Timeline Node:**
+  - Date (prominent)
+  - Doctor name (if seen by others)
+  - Status indicator (completed/cancelled)
+  
+  **Treatment Card:**
+  - Appointment date and time
+  - Diagnosis section:
+    * Label: "Diagnosis"
+    * Content in box
+  - Prescription section:
+    * Label: "Prescription"
+    * Content in box
+  - Notes section (if any):
+    * Label: "Additional Notes"
+    * Content
+  - Expand/collapse for long content
+  - Download/Print button (optional)
+
+🔶 STATISTICS SIDEBAR (optional)
+* Total visits count
+* Last visit date
+* Most common diagnoses
+* Allergies (if tracked)
+
+🔶 QUICK ACTIONS
+* "Schedule New Appointment" button
+* "Export Medical History" button
+* "Add Notes" button (for current doctor)
+
+DESIGN:
+* Professional medical record style
+* Clear hierarchy of information
+* Timeline with connecting lines
+* Each record in bordered card
+* Print-friendly styling
+* Chronological order (newest first)
+* Readable fonts
+
+TECHNICAL:
+* Extends base.html
+* Receive patient object and treatments list
+* Jinja2 loops for treatment records
+* Date formatting
+* Conditional for empty history
+* Links back to relevant pages
+* Optional: JavaScript for expand/collapse
+* Print CSS (optional)
+
+OUTPUT: Complete doctor/patient_history.html page -->
+
+PATIENT 
+
+appointments.html 
+
+<!-- Create patient's appointments page (patient/appointments.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "My Appointments"
+* Breadcrumb: Patient / My Appointments
+* "Book New Appointment" button (top-right)
+
+🔶 TABS/FILTERS
+* Tab navigation:
+  - Upcoming (with count badge)
+  - Completed
+  - Cancelled
+* Search bar: Search by doctor name
+* Date range filter (optional)
+
+🔶 APPOINTMENTS LIST
+* For each appointment, display card:
+  
+  **Card Layout:**
+  - Left section:
+    * Appointment date (large)
+    * Day name
+    * Month and year (smaller)
+  
+  - Center section:
+    * Appointment time (prominent)
+    * Appointment ID (small, gray)
+    * Doctor name (bold)
+    * Specialization badge
+    * Hospital/Clinic location (if tracked)
+    * Appointment notes (if any)
+  
+  - Right section:
+    * Status badge (Booked/Completed/Cancelled)
+    * Action buttons (conditional):
+      - If Upcoming:
+        * "View Details" button
+        * "Cancel Appointment" button (red outline)
+      - If Completed:
+        * "View Treatment Record" button
+      - If Cancelled:
+        * "Rebook" button
+        * Cancellation reason display
+
+🔶 APPOINTMENT DETAILS MODAL
+* Opens when "View Details" clicked
+* Shows full appointment information:
+  - Appointment ID
+  - Date and time
+  - Doctor details (name, specialization, phone)
+  - Patient details
+  - Appointment notes
+  - Booking date
+  - Status
+* Close button
+
+🔶 CANCEL CONFIRMATION MODAL
+* Opens when "Cancel Appointment" clicked
+* Warning message
+* "Are you sure you want to cancel this appointment?"
+* Cancellation reason field (optional textarea)
+* Buttons: "No, Keep It" / "Yes, Cancel"
+
+🔶 EMPTY STATES
+* No upcoming: "You don't have any upcoming appointments"
+* No completed: "No appointment history"
+* No cancelled: "No cancelled appointments"
+* Each with relevant icon and "Book Appointment" CTA
+
+🔶 PAGINATION
+* Show 8 appointments per page
+* Page navigation
+
+DESIGN:
+* Timeline/list layout
+* Clean, organized cards
+* Color-coded status indicators
+* Clear action buttons
+* Responsive cards
+* Hover effects
+* Easy-to-read date/time
+
+TECHNICAL:
+* Extends base.html
+* Receive filtered appointments list
+* Tab switching (client-side or route-based)
+* Jinja2 loops and conditionals
+* JavaScript for modals
+* AJAX for cancel action (optional)
+* Confirmation dialogs
+* Flash messages
+* Refresh after cancellation
+
+OUTPUT: Complete patient/appointments.html page -->
+
+book_appointment.html
+
+<!-- Create appointment booking page (patient/book_appointment.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "Book an Appointment"
+* Breadcrumb: Patient / Book Appointment
+* Progress indicator: Step 1 → Step 2 → Confirm
+
+🔶 STEP 1: SELECT SPECIALIZATION & DOCTOR
+* Section title: "Choose Doctor"
+* Search and filter bar:
+  - Search by doctor name
+  - Filter by specialization dropdown
+  - Sort by: Name, Experience, Availability
+
+* Doctor cards grid (3 columns):
+  Each card shows:
+  - Doctor photo placeholder
+  - Name (Dr. prefix)
+  - Specialization badge
+  - Experience (years)
+  - Qualification (truncated)
+  - Available time slots count
+  - "Select Doctor" button
+  
+* Pagination if many doctors
+
+🔶 STEP 2: SELECT DATE & TIME (after doctor selected)
+* Doctor summary at top:
+  - Photo, name, specialization
+  - "Change Doctor" link
+  
+* Date selection:
+  - Week view calendar (next 7 days)
+  - Each date as clickable card
+  - Show day name and date
+  - Disable dates without availability
+  - Highlight selected date
+  
+* Time slot selection:
+  - Display available slots for selected date
+  - Grid of time buttons
+  - Each slot shows time (e.g., "10:00 AM")
+  - Available slots in green outline
+  - Booked slots disabled and grayed
+  - Selected slot highlighted (solid green)
+  - If no slots: "No available slots for this date"
+
+🔶 APPOINTMENT DETAILS FORM
+* Section title: "Appointment Details"
+* Fields:
+  1. Appointment notes (optional)
+     - Textarea
+     - Placeholder: "Reason for visit or any specific concerns"
+     - Max 500 characters
+  
+  2. Confirm patient details:
+     - Display current patient name, phone
+     - "Update profile" link if needed
+
+🔶 BOOKING SUMMARY CARD
+* Sticky sidebar (desktop) or section (mobile)
+* Shows selected:
+  - Doctor name, specialization
+  - Date and day
+  - Time slot
+  - Patient name
+  - Estimated consultation fee (optional)
+* "Confirm Booking" button (large, primary)
+* "Cancel" button (link back)
+
+🔶 CONFIRMATION MODAL (after submit)
+* Success icon
+* "Appointment Booked Successfully!"
+* Display booking details:
+  - Appointment ID
+  - Doctor, date, time
+* Buttons:
+  - "View My Appointments"
+  - "Book Another Appointment"
+  - "Go to Dashboard"
+
+DESIGN:
+* Multi-step visual flow
+* Clear selection states
+* Disabled states for unavailable slots
+* Prominent "Book" button
+* Responsive layout
+* Loading indicators
+* Smooth transitions between steps
+
+TECHNICAL:
+* Extends base.html
+* JavaScript for multi-step form
+* AJAX to load time slots (optional)
+* Form with CSRF token
+* Validation:
+  - Doctor selected
+  - Date and time selected
+  - Check for conflicts
+* Flash messages
+* Redirect after booking
+* Prevent double-booking
+
+OUTPUT: Complete patient/book_appointment.html page -->
+
+dashboard.html
+
+<!-- Create patient dashboard (patient/dashboard.html) extending base.html.
+
+STRUCTURE:
+
+🔶 DASHBOARD HEADER
+* Welcome message: "Welcome, {{ current_user.name }}"
+* Patient ID display
+* Quick action buttons:
+  - Book Appointment
+  - View My Appointments
+  - Edit Profile
+
+🔶 OVERVIEW CARDS (3 cards)
+* Card 1: Upcoming Appointments
+  - Count
+  - Icon: calendar-check
+  - Color: blue
+  - "View All" link
+  
+* Card 2: Total Appointments
+  - Lifetime count
+  - Icon: calendar
+  - Color: green
+  - Split: Completed / Total
+  
+* Card 3: Last Visit
+  - Date of last appointment
+  - Icon: clock
+  - Color: purple
+  - Doctor name
+
+🔶 NEXT APPOINTMENT HIGHLIGHT
+* If upcoming appointment exists:
+  - Large prominent card
+  - "Your Next Appointment"
+  - Doctor name and specialization
+  - Date and time (large font)
+  - Doctor photo placeholder
+  - Appointment ID
+  - Action buttons:
+    * View Details
+    * Cancel Appointment (with confirmation)
+* If no upcoming appointment:
+  - Empty state: "No upcoming appointments"
+  - "Book an appointment now" button
+
+🔶 BROWSE SPECIALIZATIONS
+* Section title: "Book by Specialization"
+* Grid of specialization cards (4 columns on desktop):
+  - Cardiology (heart icon)
+  - Neurology (brain icon)
+  - Orthopedics (bone icon)
+  - Pediatrics (child icon)
+  - Dermatology (skin icon)
+  - ENT (ear icon)
+  - General Medicine (stethoscope icon)
+  - More... link
+* Each card shows:
+  - Icon
+  - Specialization name
+  - Number of available doctors
+  - "View Doctors" button
+* Click leads to doctor list filtered by specialization
+
+🔶 RECENT APPOINTMENTS
+* Section title: "Recent Appointments"
+* List of last 3 completed appointments:
+  - Date
+  - Doctor name and specialization
+  - Status badge
+  - "View Treatment" link
+* "View All History" link
+
+🔶 TREATMENT HISTORY SUMMARY (optional)
+* Mini section with:
+  - Total treatments count
+  - Most visited specialization
+  - "View Full History" link
+
+🔶 QUICK TIPS/ANNOUNCEMENTS (optional)
+* Card with hospital announcements or health tips
+* Dismissible
+
+DESIGN:
+* Patient-friendly, welcoming design
+* Clear call-to-actions
+* Large, readable fonts
+* Color-coded specialization cards
+* Icons for visual appeal
+* Responsive grid layout
+* Smooth animations
+
+TECHNICAL:
+* Extends base.html
+* Data from backend:
+  - upcoming_appointments
+  - completed_count
+  - next_appointment object
+  - specializations list with doctor counts
+  - recent_appointments list
+* Jinja2 conditionals for empty states
+* Date/time formatting
+* Links with proper IDs
+* Flash messages
+
+OUTPUT: Complete patient/dashboard.html page -->
+
+history.html
+<!-- Create patient treatment history page (patient/history.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "My Treatment History"
+* Breadcrumb: Patient / Treatment History
+* Export/Download button (optional)
+
+🔶 SUMMARY STATISTICS
+* 3 small cards:
+  - Total Visits
+  - Specializations Visited
+  - Last Visit Date
+
+🔶 TREATMENT RECORDS TIMELINE
+* Vertical timeline layout
+* If no history: Empty state with message and "Book Appointment" button
+* For each treatment record:
+  
+  **Timeline Node:**
+  - Date marker on timeline
+  - Connector line to next record
+  
+  **Treatment Card:**
+  - Header:
+    * Date and time
+    * Doctor name (clickable)
+    * Specialization badge
+    * Appointment ID (small)
+  
+  - Body sections:
+    * **Diagnosis:**
+      - Label with icon
+      - Diagnosis text in box
+    
+    * **Prescription:**
+      - Label with icon
+      - Prescription text in box
+    
+    * **Additional Notes:**
+      - Label with icon
+      - Notes text (if any)
+  
+  - Footer:
+    * Treatment date
+    * "View Full Appointment" link
+    * Print/Download button (optional)
+
+🔶 FILTERS & SEARCH
+* Search by: Doctor name, diagnosis keyword
+* Filter by:
+  - Date range
+  - Specialization
+  - Doctor
+* Sort: Newest first / Oldest first
+
+🔶 PRINT VIEW (optional)
+* "Print All Records" button
+* Formatted for printing
+
+DESIGN:
+* Medical record style
+* Clean, professional layout
+* Timeline with visual flow
+* Each record clearly separated
+* Easy-to-read sections
+* Print-friendly
+* Responsive layout
+
+TECHNICAL:
+* Extends base.html
+* Receive treatments list from backend
+* Jinja2 loops for records
+* Date formatting
+* Conditional for empty state
+* Filter/search functionality
+* Optional print CSS
+* Links to doctor profiles
+
+OUTPUT: Complete patient/history.html page -->
+
+profile.html
+
+
+<!-- Create patient profile edit page (patient/profile.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE HEADER
+* Title: "My Profile"
+* Breadcrumb: Patient / Profile
+* "View Dashboard" link
+
+🔶 PROFILE LAYOUT
+* Two-column layout (left: photo, right: form)
+
+**Left Column:**
+* Profile photo section:
+  - Large circular placeholder image
+  - "Upload Photo" button (optional feature)
+  - Patient ID display
+  - Member since date
+
+**Right Column:**
+* Edit profile form
+
+🔶 PROFILE FORM
+* Form method POST
+* CSRF token
+* Sections with fields:
+
+**Personal Information:**
+1. Full Name (required)
+   - Pre-filled with current value
+   - Text input
+
+2. Email (required, email validation)
+   - Pre-filled
+   - Info text: "Used for login"
+
+3. Phone Number (required)
+   - Pre-filled
+   - 10 digits validation
+
+4. Date of Birth (required)
+   - Pre-filled
+   - Date picker
+   - Display calculated age
+
+5. Gender (required)
+   - Select: Male/Female/Other
+   - Pre-filled
+
+6. Blood Group (optional)
+   - Select: A+, A-, B+, B-, O+, O-, AB+, AB-
+   - Pre-filled
+
+**Address:**
+7. Address (optional)
+   - Textarea
+   - Pre-filled
+
+**Account Security:**
+8. Change Password section:
+   - Current Password
+   - New Password
+   - Confirm New Password
+   - Show/hide toggles
+   - Optional fields
+   - "Leave blank to keep current password" note
+
+🔶 FORM BUTTONS
+* "Update Profile" button (primary, large)
+* "Cancel" button (secondary)
+* "Delete Account" button (danger, small, bottom)
+
+🔶 ACCOUNT STATISTICS (sidebar or section)
+* Total appointments
+* Upcoming appointments
+* Last appointment date
+
+🔶 DELETE ACCOUNT MODAL
+* Warning message
+* "This action cannot be undone"
+* Confirmation checkbox: "I understand"
+* Password confirmation field
+* "Delete My Account" button (red)
+* Cancel button
+
+DESIGN:
+* Clean, organized form
+* Proper field grouping
+* Clear section headers
+* Pre-filled values
+* Error display for each field
+* Success message on update
+* Responsive layout
+
+TECHNICAL:
+* Extends base.html
+* Pre-populate form with current_user data
+* WTForms for validation
+* Handle password change separately
+* Hash new password if provided
+* Validate email/phone uniqueness
+* Flash messages for success/error
+* Redirect after update
+* Confirmation for destructive actions
+
+OUTPUT: Complete patient/profile.html page -->
+
+main.js 
+// Create main JavaScript file (static/js/main.js) for Hospital Management System.
+
+// INCLUDE:
+
+// 🔶 INITIALIZATION
+// * Document ready function
+// * Initialize all components on page load
+
+// 🔶 FLASH MESSAGE AUTO-DISMISS
+// * Function: auto-dismiss flash messages after 5 seconds
+// * Fade out animation
+// * Remove from DOM after animation
+
+// 🔶 FORM VALIDATION
+// * Client-side validation for all forms
+// * Functions:
+//   - validateEmail(email): Check email format
+//   - validatePhone(phone): Check 10-digit format
+//   - validatePassword(password): Check minimum 6 characters
+//   - validatePasswordMatch(pass1, pass2): Check if passwords match
+//   - validateDate(date): Check if date is in future (for appointments)
+//   - validateTimeRange(start, end): Check end time > start time
+
+// * Real-time validation on blur event
+// * Display error messages below fields
+// * Disable submit button until form is valid
+// * Add/remove error classes
+
+// 🔶 PASSWORD TOGGLE
+// * Function: togglePasswordVisibility(inputId, iconElement)
+// * Toggle input type between password and text
+// * Change icon (eye / eye-slash)
+// * Attach to all password fields with toggle buttons
+
+// 🔶 CONFIRMATION DIALOGS
+// * Function: confirmAction(message, callback)
+// * Show confirmation modal or use confirm()
+// * Used for delete, cancel operations
+// * Example: "Are you sure you want to cancel this appointment?"
+
+// 🔶 SEARCH FUNCTIONALITY
+// * Debounce function for search inputs
+// * Live search with delay (500ms)
+// * Filter table rows or cards based on search query
+// * Highlight matching text
+// * Show "No results" message if empty
+
+// 🔶 TABLE SORTING
+// * Function: sortTable(columnIndex, tableId)
+// * Click on table headers to sort
+// * Toggle ascending/descending
+// * Add sort indicator (arrow icons)
+// * Support for text, number, and date sorting
+
+// 🔶 MODAL FUNCTIONALITY
+// * Functions:
+//   - openModal(modalId): Show modal with fade-in
+//   - closeModal(modalId): Hide modal with fade-out
+//   - closeOnOutsideClick: Close when clicking overlay
+//   - closeOnEscape: Close when pressing ESC key
+
+// * Attach event listeners to modal triggers
+// * Prevent body scroll when modal is open
+
+// 🔶 DATE PICKER RESTRICTIONS
+// * Set min date to today for appointment booking
+// * Set max date to +7 days for appointments
+// * Disable past dates
+// * Disable dates without doctor availability
+
+// 🔶 TIME SLOT SELECTION
+// * Function: loadTimeSlots(doctorId, date)
+// * AJAX call to get available slots (optional)
+// * Display slots as clickable buttons
+// * Mark booked slots as disabled
+// * Highlight selected slot
+// * Update hidden form input with selected time
+
+// 🔶 NAVBAR MOBILE MENU
+// * Hamburger menu toggle
+// * Function: toggleMobileMenu()
+// * Slide-in animation
+// * Close when clicking outside
+// * Close when clicking menu item
+
+// 🔶 SMOOTH SCROLLING
+// * Smooth scroll to anchor links
+// * Function: smoothScroll(target)
+// * Calculate offset for fixed header
+
+// 🔶 FORM SUBMISSION HANDLING
+// * Show loading spinner on submit button
+// * Disable submit button to prevent double submission
+// * Re-enable on error
+
+// 🔶 AUTO-COMPLETE SEARCH (optional)
+// * Function: setupAutocomplete(inputId, dataSource)
+// * Show dropdown with suggestions
+// * Navigate with keyboard (arrow keys)
+// * Select on click or Enter
+
+// 🔶 COPY TO CLIPBOARD
+// * Function: copyToClipboard(text)
+// * Show "Copied!" tooltip
+// * Used for appointment IDs, etc.
+
+// 🔶 PRINT FUNCTIONALITY
+// * Function: printElement(elementId)
+// * Open print dialog for specific element
+// * Hide non-printable elements
+
+// 🔶 CHARACTER COUNTER
+// * Function: setupCharCounter(textareaId, maxLength)
+// * Display remaining characters
+// * Change color when approaching limit
+
+// 🔶 DYNAMIC FORM FIELDS
+// * Add/remove form field groups dynamically
+// * Example: Add multiple prescriptions
+// * Function: addFormField(containerId, fieldTemplate)
+
+// 🔶 AJAX HELPERS
+// * Function: ajaxRequest(url, method, data, successCallback, errorCallback)
+// * Generic AJAX wrapper
+// * Handle CSRF tokens
+// * Show loading indicators
+// * Handle errors gracefully
+
+// 🔶 NOTIFICATION SYSTEM (optional)
+// * Function: showNotification(message, type, duration)
+// * Toast-style notifications
+// * Auto-dismiss
+// * Position: top-right corner
+
+// 🔶 UTILITY FUNCTIONS
+// * formatDate(dateString): Format date to readable format
+// * formatTime(timeString): Format time to 12-hour format
+// * capitalizeFirstLetter(string): Capitalize first letter
+// * truncateText(text, length): Truncate with ellipsis
+
+// 🔶 EVENT LISTENERS
+// * Attach all event listeners on DOM ready
+// * Use event delegation where appropriate
+// * Remove listeners on cleanup (if needed)
+
+// STRUCTURE:
+// * Use modern ES6+ syntax
+// * Organize into logical sections with comments
+// * Use const/let instead of var
+// * Arrow functions where appropriate
+// * Error handling with try-catch
+
+// OUTPUT: Complete main.js with all functions, well-commented and organized
+
+/**
+ * Hospital Management System - Main JavaScript File
+ * Contains all frontend functionality for forms, validation, UI interactions, etc.
+ */
+
+// 🔶 INITIALIZATION

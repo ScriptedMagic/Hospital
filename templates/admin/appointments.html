@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Appointments - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h2>Manage Appointments</h2>
+                <p class="text-muted">View and manage all hospital appointments</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('main.admin_appointments') }}" class="form-inline">
+                        <div class="form-group mr-3">
+                            <label for="status" class="mr-2">Filter by Status:</label>
+                            <select name="status" id="status" class="form-control filter-select" onchange="this.form.submit()">
+                                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+                                <option value="booked" {% if status_filter == 'booked' %}selected{% endif %}>Booked</option>
+                                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <input type="text" class="form-control search-input" placeholder="Search appointments..." id="searchInput">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointments Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">All Appointments</h5>
+                </div>
+                <div class="card-body">
+                    {% if appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th class="sortable">ID</th>
+                                    <th class="sortable">Patient Name</th>
+                                    <th class="sortable">Doctor Name</th>
+                                    <th class="sortable">Department</th>
+                                    <th class="sortable">Date</th>
+                                    <th class="sortable">Time</th>
+                                    <th>Status</th>
+                                    <th>Reason</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments %}
+                                <tr>
+                                    <td>{{ appointment.id }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle mr-2 d-flex align-items-center justify-content-center">
+                                                {{ appointment.patient.user.name[0] }}
+                                            </div>
+                                            <div>
+                                                <strong>{{ appointment.patient.user.name }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ appointment.patient.user.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-success text-white rounded-circle mr-2 d-flex align-items-center justify-content-center">
+                                                {{ appointment.doctor.user.name[0] }}
+                                            </div>
+                                            <div>
+                                                <strong>{{ appointment.doctor.user.name }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ appointment.doctor.specialization }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if appointment.doctor.department %}
+                                        <span class="badge badge-secondary">{{ appointment.doctor.department.name }}</span>
+                                        {% else %}
+                                        <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ appointment.date.strftime('%d %b %Y') }}</td>
+                                    <td>{{ appointment.time.strftime('%I:%M %p') }}</td>
+                                    <td>
+                                        <span class="status-badge badge 
+                                            {% if appointment.status == 'Booked' %}badge-info
+                                            {% elif appointment.status == 'Completed' %}badge-success
+                                            {% elif appointment.status == 'Cancelled' %}badge-danger
+                                            {% endif %}">
+                                            {{ appointment.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if appointment.reason %}
+                                        <span data-tooltip="{{ appointment.reason }}">
+                                            {{ appointment.reason[:30] }}{% if appointment.reason|length > 30 %}...{% endif %}
+                                        </span>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-info" 
+                                                    data-toggle="modal" 
+                                                    data-target="#viewModal{{ appointment.id }}"
+                                                    title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No appointments found.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Modals -->
+{% for appointment in appointments %}
+<div class="modal fade" id="viewModal{{ appointment.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Appointment Details - #{{ appointment.id }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Patient Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Name:</th>
+                                <td>{{ appointment.patient.user.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email:</th>
+                                <td>{{ appointment.patient.user.email }}</td>
+                            </tr>
+                            <tr>
+                                <th>Phone:</th>
+                                <td>{{ appointment.patient.user.phone }}</td>
+                            </tr>
+                            <tr>
+                                <th>Age:</th>
+                                <td>{{ appointment.patient.age }}</td>
+                            </tr>
+                            <tr>
+                                <th>Gender:</th>
+                                <td>{{ appointment.patient.gender }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Doctor Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Name:</th>
+                                <td>{{ appointment.doctor.user.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Specialization:</th>
+                                <td>{{ appointment.doctor.specialization }}</td>
+                            </tr>
+                            <tr>
+                                <th>Department:</th>
+                                <td>
+                                    {% if appointment.doctor.department %}
+                                    {{ appointment.doctor.department.name }}
+                                    {% else %}
+                                    N/A
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <h6 class="text-muted">Appointment Details</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <th width="200">Date:</th>
+                                <td>{{ appointment.date.strftime('%A, %d %B %Y') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Time:</th>
+                                <td>{{ appointment.time.strftime('%I:%M %p') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Status:</th>
+                                <td>
+                                    <span class="status-badge badge 
+                                        {% if appointment.status == 'Booked' %}badge-info
+                                        {% elif appointment.status == 'Completed' %}badge-success
+                                        {% elif appointment.status == 'Cancelled' %}badge-danger
+                                        {% endif %}">
+                                        {{ appointment.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Reason:</th>
+                                <td>{{ appointment.reason if appointment.reason else 'Not specified' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                {% if appointment.treatment %}
+                <hr>
+                <div class="row">
+                    <div class="col-md-12">
+                        <h6 class="text-muted">Treatment Details</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <th width="200">Diagnosis:</th>
+                                <td>{{ appointment.treatment.diagnosis }}</td>
+                            </tr>
+                            <tr>
+                                <th>Prescription:</th>
+                                <td>{{ appointment.treatment.prescription }}</td>
+                            </tr>
+                            <tr>
+                                <th>Notes:</th>
+                                <td>{{ appointment.treatment.notes }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.status-badge {
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.modal-lg {
+    max-width: 800px;
+}
+</style>
+
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

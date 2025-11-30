@@ -1,0 +1,82 @@
+Create patient registration page (register.html) extending base.html.
+
+STRUCTURE:
+
+🔶 PAGE LAYOUT
+* Centered form container (max-width: 600px)
+* Card design with shadow
+* Medical themed background
+
+🔶 FORM HEADER
+* Icon: User-plus icon
+* Heading: "Patient Registration"
+* Subheading: "Create your account to book appointments"
+
+🔶 REGISTRATION FORM
+* Multi-step or single-page form
+* Form method POST
+* CSRF token
+
+FIELDS (organized in sections):
+
+**Personal Information:**
+1. Full Name (required)
+2. Email (required, email validation)
+3. Phone Number (required, 10 digits)
+4. Date of Birth (required, date picker)
+5. Gender (select: Male/Female/Other)
+6. Blood Group (select: A+, A-, B+, B-, O+, O-, AB+, AB-)
+
+**Account Security:**
+7. Password (required, min 6 characters, strength indicator)
+8. Confirm Password (required, must match)
+
+**Address:**
+9. Address (textarea, optional)
+
+**Agreement:**
+10. Terms & Conditions checkbox (required)
+
+**Submit Button:**
+* Full width
+* Text: "Register"
+* Primary color
+
+🔶 FIELD DESIGN
+* Each field with:
+  - Label (bold, above input)
+  - Input/select box (with icon if applicable)
+  - Placeholder text
+  - Helper text (small, gray)
+  - Validation error display (red, below field)
+* Proper spacing between fields
+* Required fields marked with asterisk (*)
+
+🔶 PASSWORD STRENGTH INDICATOR
+* Visual bar showing strength (weak/medium/strong)
+* Color-coded (red/yellow/green)
+* Requirements checklist:
+  - Minimum 6 characters
+  - Contains letter and number
+
+🔶 FOOTER
+* "Already have an account? Login here" link
+* Back to home link
+
+DESIGN:
+* Clean, organized layout
+* Grouped fields with subtle borders/backgrounds
+* Proper form spacing
+* Focus states
+* Responsive (stack on mobile)
+* Accessible labels and ARIA attributes
+
+TECHNICAL:
+* Extends base.html
+* Render WTForms fields
+* Client and server-side validation
+* Display all form errors
+* Flash messages for success/failure
+* Optional: JavaScript for password strength meter
+
+OUTPUT: Complete register.html page

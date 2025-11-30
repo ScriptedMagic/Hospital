@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Login - MedDoc HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: url('https://images.unsplash.com/photo-1584982751601-C59f3A73098c?q=80&w=2070&auto=format&fit=crop') no-repeat center center;
+        background-size: cover;
+        position: relative;
+    }
+    .login-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(22, 160, 133, 0.7); /* Teal overlay */
+        z-index: 1;
+    }
+    .login-card {
+        max-width: 450px;
+        width: 100%;
+        padding: 2.5rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        background-color: #fff;
+        z-index: 2;
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .login-card-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .login-card-header .icon {
+        font-size: 3rem;
+        color: #0d6efd;
+    }
+    .login-card-header h2 {
+        font-weight: 600;
+    }
+    .input-group-text {
+        background-color: #e9ecef;
+        border: 1px solid #ced4da;
+    }
+    .form-control:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    .form-floating > .form-control:focus ~ label {
+        color: #0d6efd;
+    }
+    .btn-toggle-password {
+        cursor: pointer;
+    }
+    .form-field-error {
+        color: #dc3545;
+        font-size: 0.875em;
+        margin-top: 0.25rem;
+    }
+    .is-invalid {
+        border-color: #dc3545 !important;
+    }
+    .bottom-links {
+        margin-top: 1.5rem;
+        text-align: center;
+    }
+    .bottom-links a {
+        color: #0d6efd;
+        text-decoration: none;
+    }
+    .bottom-links a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-card-header">
+            <i class="fas fa-user-circle icon"></i>
+            <h2 class="mt-3">Login to Your Account</h2>
+            <p class="text-muted">Access your dashboard</p>
+        </div>
+
+        <!-- Flash messages will appear here from base.html -->
+        
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            {{ form.hidden_tag() }}
+
+            <!-- Email/Username Field -->
+            <div class="mb-3">
+                {{ form.username.label(class="form-label") }}
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                    {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Enter your email or username", autofocus=True) }}
+                </div>
+                {% if form.username.errors %}
+                    <div class="form-field-error">
+                        {{ form.username.errors[0] }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Password Field -->
+            <div class="mb-3">
+                {{ form.password.label(class="form-label") }}
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                    {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), id="password-field", placeholder="Enter your password") }}
+                    <span class="input-group-text btn-toggle-password" id="togglePassword">
+                        <i class="fas fa-eye" id="toggleIcon"></i>
+                    </span>
+                </div>
+                {% if form.password.errors %}
+                    <div class="form-field-error">
+                        {{ form.password.errors[0] }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Remember Me & Forgot Password -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                    {{ form.remember_me(class="form-check-input") }}
+                    {{ form.remember_me.label(class="form-check-label") }}
+                </div>
+                <a href="/forgot-password" class="small">Forgot Password?</a>
+            </div>
+
+            <!-- Submit Button -->
+            {{ form.submit(class="btn btn-primary w-100 btn-lg") }}
+        </form>
+
+        <div class="bottom-links">
+            <hr>
+            <p class="text-muted">
+                Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a>
+            </p>
+        </div>
+
+        <!-- User Type Notice -->
+        <div class="alert alert-info mt-4" role="alert">
+            <small>Login as: 
+                <span class="badge bg-primary">Admin</span>
+                <span class="badge bg-success">Doctor</span>
+                <span class="badge bg-info">Patient</span>
+            </small>
+        </div>
+
+        <!-- Demo Credentials (Optional) -->
+        <div class="accordion mt-3" id="demoCredentials">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingOne">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                        <small>Show Demo Credentials</small>
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#demoCredentials">
+                    <div class="accordion-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><b>Admin:</b> admin / admin123</li>
+                            <li class="list-group-item"><b>Doctor:</b> doctor1@hospital.com / password</li>
+                            <li class="list-group-item"><b>Patient:</b> patient1@hospital.com / password</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('password-field');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    togglePassword.addEventListener('click', function() {
+        // Toggle the type attribute
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+
+        // Toggle the icon
+        toggleIcon.classList.toggle('fa-eye');
+        toggleIcon.classList.toggle('fa-eye-slash');
+    });
+});
+</script>
+{% endblock %}
